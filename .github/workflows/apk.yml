@@ -13,17 +13,33 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
-      - run: mkdir www && cp -r index.html manifest.json icon.png og.png videos music www/
+      - run: mkdir www && cp -r index.html offline.html manifest.json icon.png og.png videos music www/
       - run: npx cap add android && npx cap sync android
       - name: Allow notifications (background alerts)
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' $M
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build and sign APK
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PW: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          cd android && chmod +x gradlew
+          if [ -n "$KS" ]; then
+            ./gradlew assembleRelease
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/lofi.jks"
+            BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+            $BT/zipalign -p -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/a.apk"
+            $BT/apksigner sign --ks "$RUNNER_TEMP/lofi.jks" --ks-pass pass:"$PW" --key-pass pass:"$PW" --ks-key-alias lofi --out ../LofiStudy.apk "$RUNNER_TEMP/a.apk"
+          else
+            echo "::warning::No signing secrets found. Using a debug key, so phones must reinstall for each update."
+            ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../LofiStudy.apk
+          fi
       - uses: actions/upload-artifact@v4
-        with: { name: LofiStudy-APK, path: android/app/build/outputs/apk/debug/app-debug.apk }
+        with: { name: LofiStudy-APK, path: LofiStudy.apk }
       - name: Commit APK to apk/ folder
         run: |
-          mkdir -p apk && cp android/app/build/outputs/apk/debug/app-debug.apk apk/LofiStudy.apk
+          mkdir -p apk && cp LofiStudy.apk apk/LofiStudy.apk
           git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
           git add apk/LofiStudy.apk && (git diff --cached --quiet || git commit -m "Update APK" ) && git pull --rebase origin main && git push
