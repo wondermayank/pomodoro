@@ -14,7 +14,9 @@ A cozy study timer: pick what you are studying (paper and pen, reading a book, l
 - Sounds: generated lofi, rain, brown noise, or your own mp3 files; volume control
 - Scene videos for each activity, break, rest and nap; fullscreen clock
 - Light and dark theme (auto, light, dark) and accent colours; neumorphic design
-- Tasks that count their own Pomodoros, and a time table
+- Tasks that count their own Pomodoros
+- Timetable tab: weekly plan (subject, start time, length, repeat days) compared with the time actually studied, with Done / In progress / Missed status and a planned-vs-studied week summary
+- Wheel tab: Spin the Wheel with up to 50 options, themes, no-repeat and elimination modes, and history
 - Exam countdown shown above the timer
 - Stats: today's minutes, streak badges (3, 7, 14, 30, 100 days), weekly bar chart, heat-map calendar, subject totals, daily goal
 - Strict mode (warns when you leave the app while studying)

@@ -1,6 +1,6 @@
 # Lofi Study Timer
 
-> Free Pomodoro study timer with lofi music, rain and brown-noise sounds, scene videos, tasks, a time table, exam countdown and study stats. Works as a website, an Android app, and Windows, Mac and Linux desktop apps. No account, no ads, no analytics. Made by wondermayank.in.
+> Free Pomodoro study timer with lofi music, rain and brown-noise sounds, scene videos, tasks, a weekly timetable that tracks planned vs studied time, a spin wheel, exam countdown and study stats. Works as a website, an Android app, and Windows, Mac and Linux desktop apps. No account, no ads, no analytics. Made by wondermayank.in.
 
 Lofi Study Timer is a single-page web app at https://pomodoro.wondermayank.in. All user data stays on the device (local storage). The same index.html serves the website, the Android app (Capacitor) and the desktop apps (Electron).
 

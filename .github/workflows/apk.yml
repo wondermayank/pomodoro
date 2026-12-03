@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
-      - run: mkdir www && cp -r index.html offline.html terms.html privacy.html manifest.json icon.png icon-192.png og.png videos music www/
+      - run: mkdir www && cp -r index.html offline.html terms.html privacy.html wheel.html manifest.json icon.png icon-192.png og.png videos music www/
       - run: npx cap add android && npx cap sync android
       - name: Android setup (permissions, background service, app icon)
         run: |

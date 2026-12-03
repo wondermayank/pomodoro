@@ -17,12 +17,16 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/app desktop/build
-          cp -r index.html offline.html terms.html privacy.html manifest.json icon.png icon-192.png videos desktop/app/
+          cp -r index.html offline.html terms.html privacy.html wheel.html manifest.json icon.png icon-192.png videos desktop/app/
           cp icon.png desktop/build/icon.png
       - name: Build
         shell: bash
         working-directory: desktop
-        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # Optional Windows code signing (removes the SmartScreen warning). Leave the secrets empty to build unsigned.
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: |
           # Every build gets a higher version, so installed apps see it as an update.
           npm version "1.0.${{ github.run_number }}" --no-git-tag-version

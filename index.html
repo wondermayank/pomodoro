@@ -157,6 +157,15 @@ input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--bg) inset;-webkit-te
 .inote{font-size:12px;opacity:.8;margin:10px 0 0}
 .badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--ac);border-radius:10px;padding:2px 9px;margin-bottom:8px}
 button:disabled{cursor:not-allowed}
+
+/* timetable + wheel tabs */
+.tti{flex-wrap:wrap}.ttm{flex:1;min-width:150px;display:grid;gap:5px}.ttm small{display:block;opacity:.8}
+.pbar{display:block;height:10px;border-radius:6px;box-shadow:var(--in);overflow:hidden}.pbar i{display:block;height:100%;background:var(--ac);border-radius:6px;transition:width .3s}
+.tg{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;box-shadow:var(--in);flex:none}.tg.ok{background:var(--ac);color:#fff;box-shadow:none}.tg.mid{color:var(--ac)}.tg.bad{color:#d6455a}
+.wd{display:grid;grid-template-columns:40px 1fr 96px;gap:10px;align-items:center;font-size:13px;margin-top:10px}.wd b{text-align:right;font-size:12px;font-weight:600}.wd.now>span:first-child{color:var(--ac);font-weight:700}
+#wks b{font-size:19px;white-space:nowrap}.dys{margin-top:12px}.dys button{padding:8px 12px;font-size:12px}.dys button.on{background:var(--ac);color:#fff;box-shadow:0 4px 10px var(--acg)}
+#v-wheel iframe{display:block;width:100%;height:100svh;border:0;background:var(--bg)}
+@media(max-width:440px){.dock{gap:2px;padding:6px}.dock button{min-width:0;padding:8px 7px;font-size:10px}.dock button .i{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -194,6 +203,7 @@ button:disabled{cursor:not-allowed}
 <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></symbol>
 <symbol id="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></symbol>
+<symbol id="i-wheel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/><path d="M12 3v7.5M12 13.5V21M3.8 7.5l6.9 4M13.3 12.5l6.9 4M3.8 16.5l6.9-4M13.3 11.5l6.9-4"/></symbol>
 </defs></svg>
 
 <section class="stage view" id="v-study">
@@ -220,15 +230,20 @@ button:disabled{cursor:not-allowed}
 <div class="w view" id="v-plan"><h1 class="ph">Plan</h1><div class="cols">
 <div class="card"><h2><svg class="i"><use href="#i-check"/></svg> Tasks</h2><div class="tt" style="grid-template-columns:1fr auto"><input id="tk" placeholder="Add a task" maxlength="40" autocomplete="off"><button id="tka" aria-label="Add task"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="tl"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-cal"/></svg> Exam countdown</h2><div class="g4"><label>Exam<input id="en" placeholder="e.g. Boards" maxlength="24" autocomplete="off"></label><label>Date<button id="ed" class="fld pk"></button></label></div><p class="sm" id="ec" style="margin-top:12px"></p></div></div>
-<div class="card"><h2><svg class="i"><use href="#i-cal"/></svg> Time table</h2><div class="tt"><input id="ts" placeholder="Subject" autocomplete="off"><button id="tm" class="fld"><b></b></button><button id="tn" class="fld"><b></b></button><button id="ta" aria-label="Add"><svg class="i"><use href="#i-plus"/></svg></button></div><div id="list"></div></div></div>
+</div>
+<div class="w view" id="v-time"><h1 class="ph">Timetable</h1>
+<div class="card"><h2><svg class="i"><use href="#i-chart"/></svg> This week: planned vs studied</h2><div class="stats" id="wks"></div><div id="wkb"></div><p class="sm" id="wkn" style="margin-top:12px"></p></div>
+<div class="card"><h2><svg class="i"><use href="#i-cal"/></svg> <span id="tdl">Today</span></h2><div class="seg" id="tdays"></div><div id="list" style="margin-top:6px"></div></div>
+<div class="card"><h2><svg class="i"><use href="#i-plus"/></svg> Add to timetable</h2><div class="tt"><input id="ts" placeholder="Subject" maxlength="40" autocomplete="off"><button id="tm" class="fld"><b></b></button><button id="tn" class="fld"><b></b></button><button id="ta" aria-label="Add"><svg class="i"><use href="#i-plus"/></svg></button></div><div class="seg dys" id="tad"></div><p class="inote">Pick the days it repeats on. Time you study counts when the subject you choose before starting matches the timetable subject. The play button does that for you.</p></div></div>
+<div class="view" id="v-wheel"><iframe id="wf" title="Spin the Wheel" allow="clipboard-write; vibrate"></iframe></div>
 <div class="w view" id="v-set"><h1 class="ph">Settings</h1><div class="cols">
 <div class="card"><h2><svg class="i"><use href="#i-moon"/></svg> Appearance</h2><label>Theme<div id="thm"></div></label><label style="margin-top:14px">Accent colour<div class="seg" id="acs"></div></label><div id="o-look"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-clock"/></svg> Timer</h2><div class="g4" id="f1"></div><div class="row" id="pre" style="margin:14px 0"></div><div class="stp" id="lbs"></div><div id="o-time"></div></div></div><div class="cols">
 <div class="card"><h2><svg class="i"><use href="#i-music"/></svg> Music and sounds</h2><label>Sound<div id="sdg"></div></label><label style="margin-top:14px">Volume<div class="sl" id="vol"></div></label><div class="row" style="margin:14px 0 0;justify-content:flex-start"><button id="mu"></button></div><div id="o-snd"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-gear"/></svg> Focus</h2><div class="stp" id="gls"></div><div id="o-focus"></div></div></div><div class="cols"><div class="card web-only" id="inst"><h2><svg class="i"><use href="#i-dl"/></svg> Install app</h2><div class="seg" id="ist"></div><div id="ibd" style="margin-top:14px"></div></div></div><div class="cols"><div class="card desk-only"><h2><svg class="i"><use href="#i-laptop"/></svg> Desktop app</h2><div id="o-desk"></div></div></div><div class="cols">
-<div class="card"><h2><svg class="i"><use href="#i-warn"/></svg> Data</h2><p class="sm" style="margin:0 0 12px">Stats, tasks, time table and settings live only on this device.</p><div class="row" style="justify-content:flex-start"><button id="rsd"><svg class="i"><use href="#i-x"/></svg> Reset all data</button></div><p class="keys">Shortcuts on the Study tab: Space start or pause, R reset, S skip, F fullscreen.</p></div></div></div>
+<div class="card"><h2><svg class="i"><use href="#i-warn"/></svg> Data</h2><p class="sm" style="margin:0 0 12px">Stats, tasks, timetable, wheels and settings live only on this device.</p><div class="row" style="justify-content:flex-start"><button id="rsd"><svg class="i"><use href="#i-x"/></svg> Reset all data</button></div><p class="keys">Shortcuts on the Study tab: Space start or pause, R reset, S skip, F fullscreen.</p></div></div></div>
 <footer class="ft"><nav aria-label="Legal"><a href="terms.html">Terms &amp; Conditions</a><a href="privacy.html">Privacy Policy</a><a href="https://wondermayank.in/contact" target="_blank" rel="noopener">Contact</a></nav><p>Lofi Study Timer &middot; by <a href="https://wondermayank.in" target="_blank" rel="noopener">wondermayank.in</a></p></footer>
-<nav class="dock" id="dock" aria-label="Main"><button data-t="home"><svg class="i"><use href="#i-home"/></svg>Home</button><button data-t="study"><svg class="i"><use href="#i-timer"/></svg>Study</button><button data-t="plan"><svg class="i"><use href="#i-check"/></svg>Plan</button><button data-t="set"><svg class="i"><use href="#i-gear"/></svg>Settings</button></nav>
+<nav class="dock" id="dock" aria-label="Main"><button data-t="home"><svg class="i"><use href="#i-home"/></svg>Home</button><button data-t="study"><svg class="i"><use href="#i-timer"/></svg>Study</button><button data-t="plan"><svg class="i"><use href="#i-check"/></svg>Plan</button><button data-t="time"><svg class="i"><use href="#i-cal"/></svg>Timetable</button><button data-t="wheel"><svg class="i"><use href="#i-wheel"/></svg>Wheel</button><button data-t="set"><svg class="i"><use href="#i-gear"/></svg>Settings</button></nav>
 
 <div class="md" id="md"><div class="card"><h2 class="mt" id="mt"></h2><p class="sm" id="ms"></p>
 <div class="ch" id="ch"><button data-v="paper"><svg class="i"><use href="#i-pen"/></svg>Paper &amp; pen<small>Maths, writing</small></button><button data-v="book"><svg class="i"><use href="#i-book"/></svg>Reading a book<small>Theory, revision</small></button>
@@ -312,7 +327,7 @@ let wm={};function warm(n){if(wm[n])return;wm[n]=1;fetch(V[n]).catch(()=>{})}
 /* stats */
 let stats=jget('lofi_stats',{});const dkey=d=>d.toLocaleDateString('en-CA');
 function logStudy(){const k=dkey(new Date()),n=subj||'General';stats[k]=stats[k]||{m:0,r:0};stats[k].m+=cfg.s;stats[k].r++;stats[k].s=stats[k].s||{};stats[k].s[n]=(stats[k].s[n]||0)+cfg.s;
- const tk=tasks.find(x=>x.id===taskId&&x.t.slice(0,24)===subj);if(tk){tk.p++;saveT()}jset('lofi_stats',stats);renderStats()}
+ const tk=tasks.find(x=>x.id===taskId&&x.t.slice(0,24)===subj);if(tk){tk.p++;saveT()}jset('lofi_stats',stats);renderStats();draw()}
 function renderStats(){const t=stats[dkey(new Date())]||{m:0,r:0};let st=0,d=new Date();if(!(stats[dkey(d)]||{}).r)d.setDate(d.getDate()-1);while((stats[dkey(d)]||{}).r){st++;d.setDate(d.getDate()-1)}
  $('st').innerHTML=`<div><b>${t.m}</b><small>min today</small></div><div><b>${t.r}</b><small>rounds today</small></div><div><b>${st}</b><small>day streak</small></div>`;badges();hist();home();widget()}
 
@@ -408,14 +423,41 @@ $('mu').onclick=music;
 
 /* time table */
 let tt=jget('tt',[]);if(!Array.isArray(tt))tt=[];try{if(!tt.length)tt=JSON.parse(localStorage.tt||'[]')}catch(e){}
-function draw(){tt.sort((a,b)=>(a.t||'').localeCompare(b.t||''));$('list').innerHTML='';tt.forEach((x,i)=>{const d=document.createElement('div');d.className='it';const sp=document.createElement('span');sp.innerHTML=`<b>${x.t||'--:--'}</b> · `;sp.append(document.createTextNode(x.s+' · '+fd(x.n)));d.append(sp);
- const p=document.createElement('button');p.setAttribute('aria-label','Start');p.innerHTML=ic('play');p.onclick=()=>guard(()=>{cfg.s=Math.min(180,x.n);cfgChanged();reset();start()});const r=document.createElement('button');r.setAttribute('aria-label','Remove');r.innerHTML=ic('x');r.onclick=()=>{tt.splice(i,1);save()};d.append(p,r);$('list').append(d)});
- if(!tt.length)$('list').innerHTML='<div class="it"><span>No plans yet. Add your first subject.</span></div>'}
+/* timetable: weekly plan, and how much of it you really studied (by wondermayank.in) */
+const DAYS=[['Mon',1],['Tue',2],['Wed',3],['Thu',4],['Fri',5],['Sat',6],['Sun',0]];
+let tdv=new Date().getDay();const adays=new Set([0,1,2,3,4,5,6]);
+const nk=x=>String(x||'').trim().toLowerCase().slice(0,24),onDay=(x,g)=>!Array.isArray(x.d)||!x.d.length||x.d.includes(g);
+function weekDate(g){const n=new Date(),k=(n.getDay()+6)%7,d=new Date(n.getFullYear(),n.getMonth(),n.getDate()-k);d.setDate(d.getDate()+(g+6)%7);return d}
+function dayPlan(g){const date=weekDate(g),rec=(stats[dkey(date)]||{}).s||{},left={};
+ for(const n in rec)left[nk(n)]=(left[nk(n)]||0)+rec[n];
+ const rows=tt.filter(x=>onDay(x,g)).sort((a,b)=>(a.t||'').localeCompare(b.t||'')).map(x=>{const k=nk(x.s),got=Math.min(x.n,left[k]||0);left[k]=(left[k]||0)-got;return{x,got}});
+ return{date,rows,tot:(stats[dkey(date)]||{}).m||0,plan:rows.reduce((a,r)=>a+r.x.n,0),on:rows.reduce((a,r)=>a+r.got,0)}}
+function draw(){
+ tt.sort((a,b)=>(a.t||'').localeCompare(b.t||''));
+ const t0=dkey(new Date()),td=new Date().getDay();
+ $('tdays').innerHTML=DAYS.map(([n,g])=>`<button data-g="${g}" class="${g===tdv?'on':''}">${n}</button>`).join('');
+ $('tad').innerHTML=DAYS.map(([n,g])=>`<button data-g="${g}" class="${adays.has(g)?'on':''}" aria-pressed="${adays.has(g)}">${n}</button>`).join('');
+ const p=dayPlan(tdv),L=$('list');$('tdl').textContent=p.date.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'})+(dkey(p.date)===t0?' (today)':'');L.innerHTML='';
+ p.rows.forEach(({x,got})=>{const past=dkey(p.date)<t0,stt=got>=x.n?['Done','ok']:past?['Missed','bad']:got>0?['In progress','mid']:['Planned',''],d=document.createElement('div');d.className='it tti';
+  d.innerHTML=`<div class="ttm"><b>${esc(x.t||'--:--')} · ${esc(x.s)}</b><small>Studied ${fmtH(got)} of ${fmtH(x.n)}</small><span class="pbar"><i style="width:${Math.min(100,Math.round(got/x.n*100))}%"></i></span></div><em class="tg ${stt[1]}">${stt[0]}</em>`;
+  if(g_is_today(p.date)){const b=document.createElement('button');b.setAttribute('aria-label','Start');b.innerHTML=ic('play');b.onclick=()=>guard(()=>{subj=x.s.slice(0,24);cfg.s=Math.min(180,x.n);cfgChanged();reset();start()});d.append(b)}
+  const r=document.createElement('button');r.setAttribute('aria-label','Remove');r.innerHTML=ic('x');r.onclick=()=>{const i=tt.indexOf(x);if(i>=0)tt.splice(i,1);save()};d.append(r);L.append(d)});
+ if(!p.rows.length)L.innerHTML='<div class="it"><span>Nothing planned for this day. Add a subject below.</span></div>';
+ if(p.tot>p.on&&p.rows.length)L.insertAdjacentHTML('beforeend',`<p class="inote">You also studied ${fmtH(p.tot-p.on)} on subjects not in this day's plan.</p>`);
+ const w=DAYS.map(([n,g])=>({n,g,...dayPlan(g)})),pl=w.reduce((a,d)=>a+d.plan,0),on=w.reduce((a,d)=>a+d.on,0),tot=w.reduce((a,d)=>a+d.tot,0);
+ $('wks').innerHTML=`<div><b>${fmtH(pl)}</b><small>Planned</small></div><div><b>${fmtH(tot)}</b><small>Studied</small></div><div><b>${pl?Math.round(on/pl*100):0}%</b><small>Plan done</small></div>`;
+ $('wkb').innerHTML=w.map(d=>`<div class="wd ${d.g===td?'now':''}"><span>${d.n}</span><span class="pbar"><i style="width:${d.plan?Math.min(100,Math.round(d.on/d.plan*100)):0}%"></i></span><b>${d.plan?fmtH(d.on)+' / '+fmtH(d.plan):d.tot?fmtH(d.tot)+' · no plan':'-'}</b></div>`).join('');
+ $('wkn').textContent=!tt.length?'Add your subjects below to build a weekly plan. Your study time is then compared with it automatically.':tot>on?fmtH(tot-on)+' of your study this week was on subjects that are not in the timetable.':'';
+}
+const g_is_today=d=>dkey(d)===dkey(new Date());
+$('tdays').onclick=e=>{const b=e.target.closest('button');if(b){tdv=+b.dataset.g;draw()}};
+$('tad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;adays.has(g)?adays.delete(g):adays.add(g);draw()};
+function wheelLoad(){const f=$('wf');if(!f.getAttribute('src'))f.src='wheel.html?embed=1'}
 function save(){jset('tt',tt);draw()}
 function tnr(){$('tn').innerHTML='<b>'+fd(tnv)+'</b>'}
 $('tn').onclick=async()=>{const x=await pickDur('s',tnv);if(x){tnv=x;tnr()}};
 let tmv='08:00';const tmr=()=>$('tm').innerHTML='<b>'+tmv+'</b>';$('tm').onclick=async()=>{const x=await pickTime(tmv);if(x){tmv=x;tmr()}};
-$('ta').onclick=()=>{if(!$('ts').value.trim())return;tt.push({s:$('ts').value.trim().slice(0,40),t:tmv,n:tnv});$('ts').value='';save()};
+$('ta').onclick=()=>{const n=$('ts').value.trim();if(!n||!adays.size)return;const e={s:n.slice(0,40),t:tmv,n:tnv};if(adays.size<7)e.d=[...adays];tt.push(e);$('ts').value='';save()};
 
 /* settings */
 const OPT={auto:['repeat','Auto continue','Start the next round without asking'],snd:['vol','Chime sound','Play a soft chime when a phase ends'],vib:['phone','Vibration','Vibrate when a phase ends'],note:['bell','Notifications','Show the timer and alerts in notifications'],strict:['warn','Strict mode','Warn if you leave the tab or app while studying'],wake:['phone','Keep screen awake','Stop the screen sleeping while the timer runs'],vid:['laptop','Scene video','Turn off to save battery and data']};
@@ -441,7 +483,7 @@ $('rsd').onclick=()=>confirmBox('Reset all data','This clears your stats, tasks,
 /* dock, home, pickers, widget */
 let tab='home';
 const vp=()=>{if(tab==='study'&&cfg.vid)v.play().catch(()=>{});else v.pause()};
-function setTab(t){tab=t;['study','home','plan','set'].forEach(k=>$('v-'+k).classList.toggle('on',k===t));[...$('dock').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);vp();if(t==='home')home()}
+function setTab(t){tab=t;['study','home','plan','time','wheel','set'].forEach(k=>$('v-'+k).classList.toggle('on',k===t));[...$('dock').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));scrollTo(0,0);vp();if(t==='home')home();if(t==='time')draw();if(t==='wheel')wheelLoad()}
 $('dock').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
 $('hgo').onclick=()=>{setTab('study');if(!run)start()};
 function home(){const t=(stats[dkey(new Date())]||{m:0}).m,g=cfg.goal||60,h=new Date().getHours();$('hi').textContent=h<12?'Good morning':h<18?'Good afternoon':'Good evening';$('gm').textContent=t;$('gp').style.strokeDasharray=C;$('gp').style.strokeDashoffset=C*(1-Math.min(1,t/g));$('hs').textContent=t>=g?'Daily goal reached. Great work!':(g-t)+' min to your '+g+' min goal today.'}

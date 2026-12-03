@@ -31,7 +31,9 @@ Questions, feedback or bug reports: **[wondermayank.in/contact](https://wonderma
 | **Pomodoro timer** | Study, break and long break, with presets (Classic 25/5, Deep 50/10, Boards 90/15, Quick 15/3) or your own times on a dial. Uses real clock time, so it stays right while minimised. |
 | **Lofi scenes** | A looping lofi video for paper and pen, reading, laptop and books, laptop only, plus break, rest and nap scenes. Fullscreen clock included. |
 | **Sounds** | Generated lofi, rain, brown noise, or your own mp3 files. Volume slider, chime and vibration switches. |
-| **Plan** | Tasks that count their own Pomodoros, a time table, and an exam countdown above the timer. |
+| **Plan** | Tasks that count their own Pomodoros and an exam countdown above the timer. |
+| **Timetable** | A weekly timetable: add subjects with a start time, length and the days they repeat on. It shows how much of each plan you actually studied (Done, In progress, Missed) and a week summary of planned vs studied time. The play button starts a round with the right subject. |
+| **Wheel** | A built-in Spin the Wheel (up to 50 options with colours, icons or images, themes, no-repeat and elimination modes, history). Handy for picking the next subject or a break reward. |
 | **Stats** | Today's minutes, daily goal, streak badges (3, 7, 14, 30, 100 days), weekly bar chart, heat-map calendar and subject totals. |
 | **Focus tools** | Strict mode, auto-continue, keep screen awake, keyboard shortcuts (Space, R, S, F). |
 | **Looks** | Light and dark theme, accent colours and a soft neumorphic design. |
@@ -76,10 +78,18 @@ curl -L -o LofiStudy.AppImage "https://github.com/wondermayank/pomodoro/releases
 adb install LofiStudy.apk
 ```
 
-> The desktop builds are not code-signed yet, so your system may warn you.
-> **Windows:** SmartScreen → More info → Run anyway.
+> The desktop builds are not code-signed yet, so your system may warn you. The Windows installer is a one-click, per-user install (no admin needed).
+> **Windows:** SmartScreen → More info → Run anyway. See [Fix the Windows warning](#fix-the-windows-warning).
 > **Mac:** right-click the app → Open. If macOS says it is damaged, run `xattr -cr "/Applications/Lofi Study Timer.app"`.
 > **Linux:** `chmod +x LofiStudy-Linux.AppImage`, then run it.
+
+## Fix the Windows warning
+
+Windows shows "Windows protected your PC" (SmartScreen) for any app that is not code-signed and has few downloads. The app is not harmful; Windows just does not know the publisher yet.
+
+- **For users:** click **More info → Run anyway**. In Edge or Chrome, open the downloads list, then **Keep → Show more → Keep anyway**.
+- **For the developer (real fix):** sign the `.exe` with a code-signing certificate. Add the certificate as the GitHub secrets `WIN_CSC_LINK` (base64 of the `.pfx` file or a download URL) and `WIN_CSC_KEY_PASSWORD`; the **Build Desktop** workflow then signs the Windows build automatically. An EV certificate, or a certificate from Microsoft Trusted Signing where available, gets rid of the warning fastest; a normal OV certificate removes the "unknown publisher" text but SmartScreen reputation still builds over time.
+- **Free help:** send the installer to Microsoft at <https://www.microsoft.com/wdsi/filesubmission> as a developer false-positive report, and keep the same file name for every release so reputation carries over.
 
 ## Set up your own copy
 
@@ -102,6 +112,7 @@ Please keep the "by wondermayank.in" credit in the footer if you share your copy
 | Path | Purpose |
 |---|---|
 | `index.html` | The whole app (HTML, CSS and JavaScript) for web, Android and desktop |
+| `wheel.html` | The Spin the Wheel tool shown in the Wheel tab |
 | `terms.html`, `privacy.html` | Terms & Conditions and Privacy Policy |
 | `sw.js`, `manifest.json`, `offline.html` | Offline support and installable web app |
 | `llms.txt`, `llms-full.txt`, `sitemap.xml`, `robots.txt` | Information for AI assistants and search engines |

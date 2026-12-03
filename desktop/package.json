@@ -42,11 +42,21 @@
       "target": [
         "nsis"
       ],
-      "artifactName": "LofiStudy-Windows.${ext}"
+      "icon": "build/icon.png",
+      "artifactName": "LofiStudy-Windows.${ext}",
+      "legalTrademarks": "wondermayank.in"
     },
     "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Lofi Study Timer",
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "uninstallDisplayName": "Lofi Study Timer"
     },
     "linux": {
       "target": [
