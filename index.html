@@ -78,9 +78,16 @@ const C=2*Math.PI*52;$('pg').style.strokeDasharray=C;
 let cfg={s:25,b:5,l:15,r:4},ph='idle',round=1,rem=25*60,dur=25*60,run=false,endAt=0,cur='',tick,pick='paper',subj='',lastRem=-1;
 const v=$('v'),fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function vid(n){if(cur===n)return;cur=n;v.style.opacity=0;setTimeout(()=>{v.poster=V[n].replace('.mp4','.jpg');v.src=V[n];v.loop=n!=='ready';v.play().catch(()=>{});v.style.opacity=1},300)}
+const LN=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications;
+async function cancelN(){const n=LN();if(n)try{await n.cancel({notifications:[{id:1}]})}catch(e){}}
+async function sched(){await cancelN();if(!run||rem<=0||!['study','break','long'].includes(ph))return;
+ const t=ph==='study'?['Study round done 🎉','Time for a break ☕']:['Break over 💙','Back to study, you can do it!'],n=LN();
+ if(n){try{await n.requestPermissions();await n.schedule({notifications:[{id:1,title:t[0],body:t[1],schedule:{at:new Date(Date.now()+rem*1000),allowWhileIdle:true}}]})}catch(e){}}
+ else if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+ window._nt=t}
 function ui(){$('t').textContent=fmt(rem);$('pg').style.strokeDashoffset=C*(1-(dur?rem/dur:0));
  $('go').textContent=run?'⏸ Pause':'▶ Start';document.title=run?fmt(rem)+' · Lofi Study':'Lofi Study Timer'}
-function set(p,sec,tag,lb,vn){ph=p;dur=rem=sec;$('tag').textContent=tag;$('lb').textContent=lb;vid(vn);endAt=Date.now()+sec*1000;ui()}
+function set(p,sec,tag,lb,vn){ph=p;dur=rem=sec;$('tag').textContent=tag;$('lb').textContent=lb;vid(vn);endAt=Date.now()+sec*1000;ui();if(run)sched()}
 function study(){set('study',cfg.s*60,'Studying ✏️'+(subj?' · '+subj:''),'Round '+round+' of '+cfg.r,pick);warm('break')}
 function next(){chime();
  if(ph==='ready')study();
@@ -97,15 +104,15 @@ function ask(mode){return new Promise(res=>{const m=$('md');$('mt').textContent=
  $('mg2').onclick=()=>fin(true);$('mc').onclick=()=>fin(false)})}
 function loop(){if(!run)return;rem=Math.max(0,Math.ceil((endAt-Date.now())/1000));ui();if(rem<=0)next()}
 async function start(){if(ph==='idle'||ph==='done'){if(!await ask('start'))return;round=1;set('ready',8,'Getting ready 📚','Settling in…','ready');warm(pick)}
- else endAt=Date.now()+rem*1000;run=true;clearInterval(tick);tick=setInterval(loop,250);try{await navigator.wakeLock.request('screen')}catch(e){}ui()}
-function pause(){run=false;clearInterval(tick);ui()}
+ else endAt=Date.now()+rem*1000;run=true;clearInterval(tick);tick=setInterval(loop,250);sched();try{await navigator.wakeLock.request('screen')}catch(e){}ui()}
+function pause(){run=false;clearInterval(tick);cancelN();ui()}
 function reset(){pause();ph='idle';round=1;rem=dur=cfg.s*60;$('tag').textContent='Ready 💙';$('lb').textContent='Round 1';vid('ready');v.loop=true;ui()}
 $('go').onclick=()=>run?pause():start();$('rs').onclick=reset;$('sk').onclick=()=>{if(ph!=='idle'&&ph!=='done'){if(!run)run=true,tick=setInterval(loop,250);next()}};
 function cfgRead(){cfg={s:+$('s').value||25,b:+$('b').value||5,l:+$('l').value||15,r:+$('r').value||4};if(ph==='idle'){rem=dur=cfg.s*60;ui()}}
 ['s','b','l','r'].forEach(i=>$(i).oninput=cfgRead);
 PRE.forEach(p=>{const e=document.createElement('button');e.textContent=p[0];e.onclick=()=>{[$('s').value,$('b').value,$('l').value,$('r').value]=p.slice(1);cfgRead();reset()};$('pre').append(e)});
 $('fs').onclick=()=>v.requestFullscreen&&v.requestFullscreen();
-let ac,tid;function chime(){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch(e){}}
+let ac,tid;function chime(){try{if(document.hidden&&window._nt&&!LN()&&window.Notification&&Notification.permission==='granted')new Notification(window._nt[0],{body:window._nt[1],icon:'icon.png'});ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1)}catch(e){}}
 // music
 const au=new Audio();au.loop=true;TRACKS.forEach((t,i)=>$('song').add(new Option('Track '+(i+1),t)));
 let mg,mf,on=false,nt=0,ci=0;const CH=[[48,52,55,59],[45,48,52,55],[50,53,57,60],[43,47,50,53]],hz=m=>440*2**((m-69)/12);

@@ -1,5 +1,8 @@
 name: Build APK
-on: { push: { branches: [main] }, workflow_dispatch: }
+on:
+  push: { branches: [main], paths-ignore: ['apk/**', '**.md'] }
+  workflow_dispatch:
+permissions: { contents: write }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -12,6 +15,15 @@ jobs:
       - run: npm install
       - run: mkdir www && cp -r index.html manifest.json icon.png og.png videos music www/
       - run: npx cap add android && npx cap sync android
+      - name: Allow notifications (background alerts)
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' $M
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: LofiStudy-APK, path: android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Commit APK to apk/ folder
+        run: |
+          mkdir -p apk && cp android/app/build/outputs/apk/debug/app-debug.apk apk/LofiStudy.apk
+          git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add apk/LofiStudy.apk && (git diff --cached --quiet || git commit -m "Update APK" ) && git pull --rebase origin main && git push

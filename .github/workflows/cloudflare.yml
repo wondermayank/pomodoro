@@ -1,0 +1,26 @@
+name: Deploy to Cloudflare Pages
+on:
+  push: { branches: [main] }
+  workflow_run: { workflows: ["Build APK"], types: [completed] }
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - run: mkdir _site && cp -r index.html manifest.json sw.js icon.png og.png _headers apk videos music _site/
+      - name: Create project (first time only)
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create pomodoro --production-branch=main
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _site --project-name=pomodoro --branch=main
