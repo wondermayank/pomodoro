@@ -31,7 +31,10 @@ jobs:
           R=android/app/src/main/res
           mkdir -p $R/drawable
           echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFF" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20zM12.5,7h-1.5v6l5,3 0.75,-1.2 -4.25,-2.5z"/></vector>' > $R/drawable/ic_stat_timer.xml
-          IM=$(command -v magick || command -v convert)
+          # ImageMagick is no longer preinstalled on the runner, so install it (this was the silent exit code 1)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          IM=$(command -v magick || command -v convert) || { echo "::error::ImageMagick is missing"; exit 1; }
           rm -rf $R/mipmap-anydpi-v26
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             n=${d%%:*}; z=${d##*:}; mkdir -p $R/mipmap-$n
