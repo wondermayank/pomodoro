@@ -78,7 +78,7 @@ curl -L -o LofiStudy.AppImage "https://github.com/wondermayank/pomodoro/releases
 adb install LofiStudy.apk
 ```
 
-> The desktop builds are not code-signed yet, so your system may warn you. The Windows installer is a one-click, per-user install (no admin needed).
+> The desktop builds are not code-signed yet, so your system may warn you. The Windows installer is the standard Windows setup wizard (installs for your user by default, no admin needed). Updates show the same Windows setup window.
 > **Windows:** SmartScreen → More info → Run anyway. See [Fix the Windows warning](#fix-the-windows-warning).
 > **Mac:** right-click the app → Open. If macOS says it is damaged, run `xattr -cr "/Applications/Lofi Study Timer.app"`.
 > **Linux:** `chmod +x LofiStudy-Linux.AppImage`, then run it.

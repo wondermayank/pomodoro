@@ -289,7 +289,10 @@ let LT=null,WGT=null,_dk='';const DT=window.lofiDesktop||null;
 
 /* theme */
 const ACC=[['Indigo','#4a6cf7','#7f90ff'],['Violet','#8b5cf6','#a78bfa'],['Rose','#ec4899','#f472b6'],['Mint','#10b981','#34d399'],['Amber','#f59e0b','#fbbf24']];
-function theme(){const d=cfg.dark===null?matchMedia('(prefers-color-scheme: dark)').matches:cfg.dark,a=ACC[cfg.acc]||ACC[0];document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.style.setProperty('--ac',d?a[2]:a[1]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#1c2036':'#e4e9f3'}
+function theme(){const d=cfg.dark===null?matchMedia('(prefers-color-scheme: dark)').matches:cfg.dark,a=ACC[cfg.acc]||ACC[0];document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.style.setProperty('--ac',d?a[2]:a[1]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#1c2036':'#e4e9f3';wheelTheme(d);try{DT&&DT.setTheme&&DT.setTheme(cfg.dark===null?'system':d?'dark':'light')}catch(e){}}
+/* the Wheel tab is its own page in an iframe: tell it when the theme changes so it matches */
+function wheelTheme(d){try{const f=document.getElementById('wf');if(f&&f.contentWindow)f.contentWindow.postMessage({lofiTheme:{dark:d===undefined?document.documentElement.dataset.theme==='dark':!!d}},'*')}catch(e){}}
+addEventListener('message',e=>{if(e.data&&e.data.lofiWheelReady&&e.source===(document.getElementById('wf')||{}).contentWindow)wheelTheme()});
 function saveCfg(){jset('lofi_cfg',cfg)}
 theme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(cfg.dark===null){theme();swatches()}})}catch(e){}
@@ -341,7 +344,9 @@ function next(natural){const late=natural&&Date.now()-endAt>4000;if(!late)chime(
 function finish(){ph='done';run=false;clearInterval(tick);tagSet('moon','Session complete');$('lb').textContent='Nap time, well done!';vid('nap');rem=0;dur=1;ui();sync();persist()}
 function afterBreak(){run=false;clearInterval(tick);ui();tagSet('clock','Break over');sync();persist();ask('next').then(ok=>{if(ok){round++;run=true;clearInterval(tick);tick=setInterval(loop,250);study(false)}else reset()})}
 function box(id,show){$(id).classList.toggle('on',show)}
-function confirmBox(t,m){return new Promise(r=>{$('ct').textContent=t;$('cm').textContent=m;box('cf',1);$('cy').onclick=()=>{box('cf',0);r(true)};$('cn').onclick=()=>{box('cf',0);r(false)}})}
+function pageConfirm(t,m){return new Promise(r=>{$('ct').textContent=t;$('cm').textContent=m;box('cf',1);$('cy').onclick=()=>{box('cf',0);r(true)};$('cn').onclick=()=>{box('cf',0);r(false)}})}
+/* in the desktop app, questions are asked with the system's own dialog */
+function confirmBox(t,m){return DT&&DT.confirm?DT.confirm(t,m).catch(()=>pageConfirm(t,m)):pageConfirm(t,m)}
 function guard(fn){if(active()&&!asking)confirmBox('Session in progress','Changing settings will reset your current session. Continue?').then(ok=>{if(ok){reset();fn()}});else fn()}
 
 /* minutes dial */
@@ -452,7 +457,7 @@ function draw(){
 const g_is_today=d=>dkey(d)===dkey(new Date());
 $('tdays').onclick=e=>{const b=e.target.closest('button');if(b){tdv=+b.dataset.g;draw()}};
 $('tad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;adays.has(g)?adays.delete(g):adays.add(g);draw()};
-function wheelLoad(){const f=$('wf');if(!f.getAttribute('src'))f.src='wheel.html?embed=1'}
+function wheelLoad(){const f=$('wf');if(!f.getAttribute('src')){const v=(navigator.userAgent.match(/LofiStudyDesktop\/([\d.]+)/)||[])[1];f.src='wheel.html?embed=1'+(v?'&v='+v:'')}}
 function save(){jset('tt',tt);draw()}
 function tnr(){$('tn').innerHTML='<b>'+fd(tnv)+'</b>'}
 $('tn').onclick=async()=>{const x=await pickDur('s',tnv);if(x){tnv=x;tnr()}};

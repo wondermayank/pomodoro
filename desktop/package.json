@@ -18,6 +18,7 @@
       "updater.js",
       "mini.html",
       "mini-preload.js",
+      "mini/**",
       "app/**"
     ],
     "directories": {
@@ -47,10 +48,10 @@
       "legalTrademarks": "wondermayank.in"
     },
     "nsis": {
-      "oneClick": true,
+      "oneClick": false,
       "perMachine": false,
-      "allowElevation": false,
-      "allowToChangeInstallationDirectory": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Lofi Study Timer",

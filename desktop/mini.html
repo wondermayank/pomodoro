@@ -2,53 +2,54 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
 <title>Lofi mini timer</title>
 <style>
-  :root{--bg:#e4e9f3;--tx:#43507a;--ac:#4a6cf7;--trk:#d3d9e8;--sd:#c2c8d8;--sl:#fff}
-  @media (prefers-color-scheme: dark){:root{--bg:#1c2036;--tx:#d4d9f5;--ac:#7f90ff;--trk:#2b3052;--sd:#10132a;--sl:#272c4a}}
+  :root{--bg:#e4e9f3;--tx:#43507a;--ac:#4a6cf7;--trk:#d3d9e8;--bd:#c6cde0}
+  @media (prefers-color-scheme: dark){:root{--bg:#1c2036;--tx:#d4d9f5;--ac:#7f90ff;--trk:#2b3052;--bd:#363c63}}
   *{box-sizing:border-box;-webkit-user-select:none;user-select:none}
-  html,body{margin:0;height:100%;overflow:hidden}
-  body{background:var(--bg);color:var(--tx);font-family:system-ui,Segoe UI,Roboto,sans-serif;
-    -webkit-app-region:drag;display:flex;flex-direction:column;justify-content:center;padding:10px 14px 12px;
-    border:1px solid color-mix(in srgb,var(--tx) 14%,transparent);border-radius:14px}
-  .top{display:flex;align-items:baseline;gap:8px}
-  .t{font-size:34px;font-weight:700;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1}
-  .lb{flex:1;min-width:0;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-  .bar{height:6px;border-radius:6px;background:var(--trk);margin:8px 0 8px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:6px;transition:width .4s linear}
-  .btns{display:flex;gap:6px;-webkit-app-region:no-drag}
-  button{flex:1;border:0;border-radius:10px;padding:5px 0;background:var(--bg);color:var(--tx);font:600 12px system-ui,sans-serif;cursor:pointer;
-    box-shadow:3px 3px 6px var(--sd),-3px -3px 6px var(--sl)}
-  button:active{box-shadow:inset 2px 2px 5px var(--sd),inset -2px -2px 5px var(--sl)}
-  button.go{flex:2;background:var(--ac);color:#fff;box-shadow:none}
-  button.sm{flex:0 0 28px}
-  button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+  html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+  body{font-family:system-ui,"Segoe UI",Roboto,sans-serif;color:var(--tx);-webkit-app-region:drag;
+    display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 8px 4px}
+  /* speech bubble with the timer */
+  .bub{position:relative;width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:18px;padding:8px 12px 10px;
+    box-shadow:0 6px 18px rgba(0,0,0,.22);margin-bottom:12px}
+  .bub::after{content:"";position:absolute;left:50%;bottom:-8px;width:14px;height:14px;margin-left:-7px;background:var(--bg);
+    border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);transform:rotate(45deg);border-bottom-right-radius:4px}
+  .row{display:flex;align-items:center;gap:6px}
+  .t{flex:1;font-size:32px;font-weight:700;letter-spacing:.5px;font-variant-numeric:tabular-nums;line-height:1.05;text-align:center;padding-left:26px}
+  .lb{font-size:11px;opacity:.8;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+  .bar{height:5px;border-radius:5px;background:var(--trk);margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--ac);border-radius:5px;transition:width .4s linear}
+  /* three-line menu button */
+  #mn{-webkit-app-region:no-drag;flex:none;width:26px;height:26px;border:0;border-radius:8px;background:transparent;color:var(--tx);cursor:pointer;
+    display:grid;place-items:center;padding:0}
+  #mn:hover{background:var(--trk)}
+  #mn:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+  #mn svg{width:18px;height:18px}
+  .tiny{height:150px;width:auto;max-width:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25))}
 </style>
 </head>
 <body>
-  <div class="top"><div class="t" id="t">--:--</div><div class="lb" id="lb">Lofi Study Timer</div></div>
-  <div class="bar"><i id="p"></i></div>
-  <div class="btns">
-    <button class="go" id="go" title="Start or pause">Start</button>
-    <button id="sk" title="Skip to next phase">Skip</button>
-    <button class="sm" id="open" title="Open the main window" aria-label="Open the main window">&#8599;</button>
-    <button class="sm" id="x" title="Close the mini timer" aria-label="Close the mini timer">&times;</button>
+  <div class="bub">
+    <div class="row">
+      <div class="t" id="t">--:--</div>
+      <button id="mn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+    <div class="lb" id="lb">Lofi Study Timer</div>
+    <div class="bar"><i id="p"></i></div>
   </div>
+  <img class="tiny" id="tn" src="mini/tiny-wave.webp" alt="Tiny">
 <script>
   const $ = (i) => document.getElementById(i);
-  const send = (c) => window.lofiMini && window.lofiMini.send(c);
-  $('go').onclick = () => send('toggle');
-  $('sk').onclick = () => send('skip');
-  $('open').onclick = () => send('show');
-  $('x').onclick = () => send('close');
+  const MOODS = ['wave', 'smile', 'type', 'sleep', 'cheer', 'blush', 'flirty', 'angry', 'cry'];
+  let cur = 'wave';
+  $('mn').onclick = () => window.lofiMini && window.lofiMini.send('menu');
   window.lofiMini && window.lofiMini.onState((s) => {
     $('t').textContent = s.txt;
     $('lb').textContent = s.active ? (s.label + (s.run ? '' : ' · paused')) : 'Lofi Study Timer';
     $('p').style.width = Math.round((s.progress || 0) * 100) + '%';
-    $('go').textContent = s.run ? 'Pause' : (s.active ? 'Resume' : 'Start');
-    $('sk').disabled = !s.active;
-    $('sk').style.opacity = s.active ? 1 : .5;
+    if (s.mood && s.mood !== cur && MOODS.includes(s.mood)) { cur = s.mood; $('tn').src = 'mini/tiny-' + cur + '.webp'; }
     document.title = s.txt + ' · Lofi mini timer';
   });
 </script>

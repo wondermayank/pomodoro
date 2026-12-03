@@ -13,6 +13,10 @@ if (location.origin === 'https://pomodoro.wondermayank.in' || location.protocol 
     getPrefs: () => ipcRenderer.invoke('prefs:get'),
     setPrefs: (p) => ipcRenderer.invoke('prefs:set', p),
     toggleMini: () => ipcRenderer.send('mini:toggle'),
-    checkUpdates: () => ipcRenderer.invoke('update:check')
+    checkUpdates: () => ipcRenderer.invoke('update:check'),
+    // page -> app: ask with the system's own dialog instead of an in-page popup
+    confirm: (title, message) => ipcRenderer.invoke('dialog:confirm', { title, message }),
+    // page -> app: 'light' | 'dark' | 'system', so native windows and dialogs match the app theme
+    setTheme: (mode) => ipcRenderer.send('theme:set', mode)
   });
 }

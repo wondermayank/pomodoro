@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><clipPath id="fav-clip"><rect width="128" height="128" rx="28.16" ry="28.16"/></clipPath></defs>
+  <g clip-path="url(#fav-clip)">
+    <rect width="128" height="128" fill="#ffffff"/>
+    <svg x="17.92" y="17.92" width="92.16" height="92.16" viewBox="0 0 128 128" preserveAspectRatio="xMidYMid meet"><rect xmlns="http://www.w3.org/2000/svg" x="10" y="10" width="108" height="108" rx="26" fill="#573AFC"/><path xmlns="http://www.w3.org/2000/svg" d="M72 24L38 70h24l-8 34 36-48H66l6-32z" fill="#FFCE32"/></svg>
+  </g>
+</svg>

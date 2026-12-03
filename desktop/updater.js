@@ -2,6 +2,7 @@
 // Windows (installer) and Linux (AppImage) download and install in place.
 // macOS cannot swap an UNSIGNED app in place, so there it only tells you and opens the download.
 const { app, dialog, shell, BrowserWindow } = require('electron');
+const isWin = process.platform === 'win32';
 
 const RELEASE_DL = 'https://github.com/wondermayank/pomodoro/releases/download/desktop/';
 const isMac = process.platform === 'darwin';
@@ -9,7 +10,8 @@ const isMac = process.platform === 'darwin';
 let au = null, manual = false, promptedFor = '';
 
 function parent() { return BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows().find((w) => w.isVisible()) || undefined; }
-function box(opts) { const p = parent(); return p ? dialog.showMessageBox(p, opts) : dialog.showMessageBox(opts); }
+// Every message here is the operating system's own dialog.
+function box(opts) { opts = Object.assign({ title: 'Lofi Study Timer', noLink: true }, opts); const p = parent(); return p ? dialog.showMessageBox(p, opts) : dialog.showMessageBox(opts); }
 
 function load() {
   if (au) return au;
@@ -33,8 +35,9 @@ function load() {
   });
   au.on('update-downloaded', (info) => {
     box({ type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: 'Version ' + info.version + ' is ready',
-      detail: 'Restart to finish updating. If you pick Later, it installs the next time you quit.' })
-      .then((r) => { if (r.response === 0) au.quitAndInstall(true, true); });
+      detail: (isWin ? 'Restart to finish updating. Windows will show its own setup window. If you pick Later, it installs the next time you quit.' : 'Restart to finish updating. If you pick Later, it installs the next time you quit.') })
+      // Windows: not silent, so the standard Windows setup window is shown while it updates.
+      .then((r) => { if (r.response === 0) au.quitAndInstall(false, true); });
   });
   au.on('error', (err) => {
     if (manual) box({ type: 'warning', message: 'Could not check for updates', detail: String((err && err.message) || err).slice(0, 300) });

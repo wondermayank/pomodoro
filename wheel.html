@@ -103,6 +103,13 @@ details.card[open] summary{margin-bottom:14px}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 .pcard .psub{margin:-8px 0 16px;font-weight:700;color:var(--acc)}
 .badge img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+html.dk{color-scheme:dark}
+html.dk canvas#cv{filter:drop-shadow(0 6px 12px rgba(0,0,0,.55)) brightness(.92)}
+html.dk .pop{background:rgba(4,6,16,.66)}
+html.dk .pcard{box-shadow:16px 16px 32px rgba(0,0,0,.6),-6px -6px 20px rgba(255,255,255,.05)}
+html.dk .hist li{border-bottom-color:rgba(255,255,255,.08)}
+html.dk .spin:active:not(:disabled){box-shadow:inset 5px 5px 10px rgba(0,0,0,.45),inset -5px -5px 10px rgba(255,255,255,.08)}
+html.dk .count .bad,html.dk .warn{color:#ff7b8c}
 @keyframes bump{0%{transform:rotate(0)}40%{transform:rotate(-18deg)}100%{transform:rotate(0)}}
 @keyframes pop{from{transform:scale(.6) rotate(-40deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes swap{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
@@ -118,7 +125,8 @@ html.embed .wrap{padding-bottom:130px}
 </style>
 </head>
 <body>
-<script>try{if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")}catch(e){}</script>
+<script>try{if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add("embed")}catch(e){}
+try{var _c=JSON.parse(localStorage.lofi_cfg||"{}"),_d=_c.dark==null?matchMedia("(prefers-color-scheme: dark)").matches:!!_c.dark;if(_d)document.documentElement.classList.add("dk")}catch(e){}</script>
 <div class="wrap">
   <header>
     <div class="logo" id="logo"></div>
@@ -127,7 +135,7 @@ html.embed .wrap{padding-bottom:130px}
   <div class="grid">
     <section class="stage" aria-label="Wheel">
       <div class="wheelbox" id="wb">
-        <div class="ptr" id="ptr"><svg viewBox="0 0 36 46"><path d="M18 44 L3 12 A16 16 0 1 1 33 12 Z" fill="#fff"/><circle cx="18" cy="14" r="5.5" fill="var(--acc)"/></svg></div>
+        <div class="ptr" id="ptr"><svg viewBox="0 0 36 46"><path d="M18 44 L3 12 A16 16 0 1 1 33 12 Z" style="fill:var(--ptr,#fff)"/><circle cx="18" cy="14" r="5.5" fill="var(--acc)"/></svg></div>
         <canvas id="cv" aria-label="Spinning wheel"></canvas>
       </div>
       <button class="spin" id="spin">SPIN</button>
@@ -355,12 +363,12 @@ function draw(){
   if(cv.width!==Math.round(cw*d))cv.width=cv.height=Math.round(cw*d);
   const Wd=cv.width,R=Wd/2,r=R*.94,c=theme.col;let g=geo();if(!g.L.length)g=DUMMY;const n=g.L.length;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,Wd,Wd);ctx.save();ctx.translate(R,R);
-  ctx.beginPath();ctx.arc(0,0,R-1,0,TAU);ctx.fillStyle="#fff";ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,R-1,0,TAU);ctx.fillStyle=RIM();ctx.fill();
   g.L.forEach((o,i)=>{
     let col=o.color||c[i%c.length];if(!o.color&&i===n-1&&n>1&&i%c.length===0)col=c[1];
     const a0=rot+g.st[i],sp=g.sp[i];
     ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,a0,a0+sp);ctx.closePath();ctx.fillStyle=col;ctx.fill();
-    ctx.lineWidth=Math.max(1,Wd/260);ctx.strokeStyle="rgba(255,255,255,.8)";ctx.stroke();
+    ctx.lineWidth=Math.max(1,Wd/260);ctx.strokeStyle=DK?"rgba(18,22,42,.75)":"rgba(255,255,255,.8)";ctx.stroke();
     ctx.save();ctx.rotate(a0+sp/2);
     const im=img(o.img),fs=Math.max(Wd/46,Math.min(Wd/19,r*sp*.42)),fg=ink(col),z=Math.min(r*.2,r*sp*.8,fs*(im?1.9:1.05)),showIc=!!im||sp>TAU/36;
     ctx.font="700 "+fs+'px "Baloo 2","Trebuchet MS",sans-serif';ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillStyle=fg;
@@ -368,13 +376,13 @@ function draw(){
     if(t!==t0)t=t.slice(0,-1)+"…";
     ctx.fillText(t,showIc?r*.76:r*.92,0);
     if(showIc){ctx.translate(r*.89,0);ctx.rotate(Math.PI/2);
-      if(im){ctx.beginPath();ctx.arc(0,0,z/2,0,TAU);ctx.save();ctx.clip();ctx.drawImage(im,-z/2,-z/2,z,z);ctx.restore();ctx.lineWidth=z/14;ctx.strokeStyle="#fff";ctx.stroke();}
+      if(im){ctx.beginPath();ctx.arc(0,0,z/2,0,TAU);ctx.save();ctx.clip();ctx.drawImage(im,-z/2,-z/2,z,z);ctx.restore();ctx.lineWidth=z/14;ctx.strokeStyle=RIM();ctx.stroke();}
       else if(o.text||o.icon){ctx.translate(-z/2,-z/2);ctx.scale(z/24,z/24);ctx.globalAlpha=.9;ctx.fill(P[o.icon||theme.ic],"evenodd");}}
     ctx.restore();
   });
-  ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.lineWidth=Wd/70;ctx.strokeStyle="#fff";ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.lineWidth=Wd/70;ctx.strokeStyle=RIM();ctx.stroke();
   for(let i=0;i<24;i++){const a=i/24*TAU+rot*.2;ctx.beginPath();ctx.arc(Math.cos(a)*R*.97,Math.sin(a)*R*.97,Wd/130,0,TAU);ctx.fillStyle=c[i%c.length];ctx.fill();}
-  ctx.beginPath();ctx.arc(0,0,R*.16,0,TAU);ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=Wd/40;ctx.fill();ctx.shadowBlur=0;
+  ctx.beginPath();ctx.arc(0,0,R*.16,0,TAU);ctx.fillStyle=RIM();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=Wd/40;ctx.fill();ctx.shadowBlur=0;
   const lg=img(w.logo),z=R*.17;
   if(lg){ctx.save();ctx.beginPath();ctx.arc(0,0,R*.145,0,TAU);ctx.clip();ctx.drawImage(lg,-R*.145,-R*.145,R*.29,R*.29);ctx.restore();}
   else{ctx.save();ctx.translate(-z/2,-z/2);ctx.scale(z/24,z/24);ctx.fillStyle=c[0];ctx.fill(P[theme.ic],"evenodd");ctx.restore();}
@@ -485,12 +493,18 @@ function refresh(){
   ready();save();draw();
 }
 
-/* design */
+/* design: follows the Lofi Study Timer theme (light / dark) */
+let DK=document.documentElement.classList.contains("dk");
+const RIM=()=>DK?"#2a3052":"#fff";
+function sysDark(){try{return matchMedia("(prefers-color-scheme: dark)").matches;}catch(e){return false;}}
+function cfgDark(){try{const c=JSON.parse(localStorage.lofi_cfg||"{}");return c.dark==null?sysDark():!!c.dark;}catch(e){return sysDark();}}
+function setDark(d,redraw){d=!!d;if(d===DK&&redraw!==true)return;DK=d;document.documentElement.classList.toggle("dk",d);applyTheme();}
 function applyTheme(swap){
-  const r=document.documentElement.style,c=theme.col,base=mix(c[0],"#eef1f9",.13);
-  r.setProperty("--base",base);r.setProperty("--shd",mix(base,"#46507a",.72));r.setProperty("--shl",mix(base,"#ffffff",.2));
+  const r=document.documentElement.style,c=theme.col,base=DK?mix(c[0],"#1c2036",.09):mix(c[0],"#eef1f9",.13);
+  r.setProperty("--base",base);r.setProperty("--shd",DK?mix(base,"#05070f",.4):mix(base,"#46507a",.72));r.setProperty("--shl",DK?mix(base,"#ffffff",.92):mix(base,"#ffffff",.2));
+  r.setProperty("--mut",DK?"#9aa3cf":"#6b7599");r.setProperty("--ptr",DK?"#d4d9f5":"#fff");
   r.setProperty("--acc",c[0]);r.setProperty("--acc2",c[1]);r.setProperty("--bink",ink(c[0])==="#ffffff"&&ink(c[1])==="#ffffff"?"#fff":"#1b2240");
-  r.setProperty("--txt",mix(c[3],"#202845",.25));w.theme=theme.name;
+  r.setProperty("--txt",DK?mix(c[1],"#dde1f7",.1):mix(c[3],"#202845",.25));w.theme=theme.name;
   document.querySelectorAll(".th").forEach(b=>b.setAttribute("aria-pressed",b.dataset.n===theme.name));
   if(swap){const e=$("#wb");e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap");rows();}
   save();draw();
@@ -555,5 +569,11 @@ cv.addEventListener("pointerup",()=>{if(!drag)return;const v=performance.now()-d
 cv.addEventListener("pointercancel",()=>{drag=null;});
 (function idle(){if(!reduce&&!spinning&&!drag&&pop.hidden&&!document.hidden){rot+=.0022;draw();}requestAnimationFrame(idle);})();
 addEventListener("resize",draw);
+setDark(cfgDark(),true);
 wsel();setCtl();buildTabs();buildThemes();histUI();rows();applyTheme();refresh();
+/* stay in step with the app: the parent page sends its theme, and the saved setting / system theme are watched too */
+addEventListener("message",e=>{if(e.source!==parent||!e.data||!e.data.lofiTheme)return;setDark(e.data.lofiTheme.dark);});
+addEventListener("storage",e=>{if(e.key==="lofi_cfg"||e.key===null)setDark(cfgDark());});
+try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setDark(cfgDark()));}catch(e){}
+try{if(parent!==window)parent.postMessage({lofiWheelReady:1},"*");}catch(e){}
 </script>
