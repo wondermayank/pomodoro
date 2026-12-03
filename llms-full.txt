@@ -1,0 +1,58 @@
+# Lofi Study Timer (full description)
+
+Lofi Study Timer is a free Pomodoro study timer made by wondermayank.in (https://wondermayank.in). Contact: https://wondermayank.in/contact
+Website: https://pomodoro.wondermayank.in
+Source code: https://github.com/wondermayank/pomodoro
+Last updated: 2026-12-03
+
+## What it is
+A cozy study timer: pick what you are studying (paper and pen, reading a book, laptop and books, laptop only), start a Pomodoro round, and a looping lofi scene video plays beside the timer. It has breaks, long breaks, ambient sounds, stats and a planner. It is free, has no account, no ads and no analytics.
+
+## Features
+- Pomodoro timer with study, short break and long break; presets Classic 25/5, Deep 50/10, Boards 90/15, Quick 15/3, plus a custom dial
+- Uses real clock time, so it stays correct while minimised or in the background
+- Sounds: generated lofi, rain, brown noise, or your own mp3 files; volume control
+- Scene videos for each activity, break, rest and nap; fullscreen clock
+- Light and dark theme (auto, light, dark) and accent colours; neumorphic design
+- Tasks that count their own Pomodoros, and a time table
+- Exam countdown shown above the timer
+- Stats: today's minutes, streak badges (3, 7, 14, 30, 100 days), weekly bar chart, heat-map calendar, subject totals, daily goal
+- Strict mode (warns when you leave the app while studying)
+- Auto-continue, chime and vibration switches, keyboard shortcuts (Space, R, S, F)
+- Offline: a service worker saves the page and videos
+- Android app: background timer, a live minutes-left notification, scheduled alerts for each phase, home screen widget
+- Desktop apps (Windows, Mac, Linux): tray or menu bar timer, always-on-top mini timer, global shortcuts (Ctrl/Cmd+Shift+P start or pause, Ctrl/Cmd+Shift+M mini timer), taskbar progress or dock badge, strict mode levels (warn, keep on top, lock fullscreen), optional idle detection, native notifications, launch at login, self-updating shell
+- Welcome screen: the app opens only after the user ticks the box agreeing to the Terms & Conditions and Privacy Policy
+- Footer on every page of the app: Terms, Privacy, Contact and "by wondermayank.in"
+
+## How to install
+Open Settings > Install app on the website. It detects Windows, Mac, Android, iPhone/iPad or Linux, and offers a download button, a one-click install (Chrome and Edge, when available), and a copy-paste command.
+- Windows (PowerShell): Invoke-WebRequest -Uri "https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Windows.exe" -OutFile "$env:TEMP\LofiStudy.exe"; Start-Process "$env:TEMP\LofiStudy.exe"
+- Mac (Terminal): curl -L -o ~/Downloads/LofiStudy-Mac.dmg "https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Mac.dmg" && open ~/Downloads/LofiStudy-Mac.dmg
+- Linux (terminal): curl -L -o LofiStudy.AppImage "https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Linux.AppImage" && chmod +x LofiStudy.AppImage && ./LofiStudy.AppImage
+- Android: download https://pomodoro.wondermayank.in/apk/LofiStudy.apk and open it (allow install from unknown sources), or run: adb install LofiStudy.apk
+- iPhone/iPad: open the website in Safari, tap Share, then Add to Home Screen
+Desktop builds are unsigned. Windows: SmartScreen > More info > Run anyway. Mac: right-click the app > Open; if macOS says it is damaged, run: xattr -cr "/Applications/Lofi Study Timer.app". Linux: chmod +x the AppImage.
+
+## How to set up your own copy
+1. Fork or download https://github.com/wondermayank/pomodoro.
+2. Create a Cloudflare Pages deploy token (permission: Cloudflare Pages: Edit) and find your account ID.
+3. In the GitHub repo, add Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+4. Push to main. The "Deploy to Cloudflare Pages" workflow creates the project and publishes the site.
+5. Add your own domain in Cloudflare > Workers & Pages > your project > Custom domains, and replace pomodoro.wondermayank.in in index.html, manifest.json, capacitor.config.json, sitemap.xml, robots.txt, llms files and desktop/main.js.
+6. Run the "Build APK" workflow for Android and the "Build Desktop" workflow for Windows, Mac and Linux. Optional: add ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets so Android updates install in place.
+Own music: put mp3 files in music/ and list them in TRACKS in index.html.
+
+## Tech
+Single-file HTML, CSS and JavaScript (no framework). Service worker for offline. Capacitor 6 for Android. Electron 33 with electron-updater for desktop. GitHub Actions and Cloudflare Pages for build and hosting.
+
+## Privacy and terms in short
+No account, no analytics, no ads. Settings, tasks, time table and stats are stored only on the user's device (local storage) and can be erased in Settings > Data > Reset all data. Hosting providers (Cloudflare, GitHub) may keep ordinary server logs. Full text: https://pomodoro.wondermayank.in/privacy.html and https://pomodoro.wondermayank.in/terms.html.
+
+## FAQ
+Q: Is it free? A: Yes.
+Q: Do I need an account? A: No.
+Q: Does it work offline? A: Yes, after the first visit on the website; the apps include an offline copy.
+Q: Where is my data? A: Only on your device.
+Q: Who made it? A: wondermayank.in. Contact: https://wondermayank.in/contact
+Q: Why does Windows or Mac warn me? A: The builds are not code-signed yet. Use More info > Run anyway (Windows) or right-click > Open (Mac).

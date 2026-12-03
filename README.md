@@ -1,27 +1,158 @@
-# Lofi Study Timer 🍅
-Repo: https://github.com/wondermayank/pomodoro  ·  Site: https://pomodoro.wondermayank.in (Cloudflare Pages)
+<div align="center">
 
-## Setup
-1. Push this folder to `main`.
-2. Repo Settings > Secrets > Actions: add `CLOUDFLARE_API_TOKEN` (permission: Cloudflare Pages: Edit) and `CLOUDFLARE_ACCOUNT_ID`.
-3. Push. **Deploy to Cloudflare Pages** creates the `pomodoro` project and deploys.
-4. Cloudflare dashboard > Workers & Pages > pomodoro > Custom domains > add `pomodoro.wondermayank.in`.
-5. **Build APK** builds the app, commits it to `apk/LofiStudy.apk`, then the site redeploys so the Download button works. (You can also add the APK to `apk/` by hand.)
+<img src="icon.png" alt="Lofi Study Timer icon" width="128" height="128">
 
-## Background
-The timer uses real clock time, so it stays correct while the app is minimised. In the APK, a notification is scheduled for the end of each study and break phase. Music may pause when Android suspends the app.
+# Lofi Study Timer
 
-Own music: put mp3 files in `music/` and list them in `TRACKS` in index.html.
+**Study with a cozy lofi girl.** A free Pomodoro timer with lofi music, rain sounds, a time table and focus stats.<br>
+On the web, Android, Windows, Mac and Linux. No account. No ads. Your data stays on your device.
 
-## App updates without reinstalling
-- **Screen/UI/code changes:** the app opens https://pomodoro.wondermayank.in inside the app, so every site deploy updates the app automatically.
-- **New APK versions:** Android only updates in place if the new APK is signed with the SAME key and has a higher version. Create the key once:
+[![Open the app](https://img.shields.io/badge/Open%20the%20app-pomodoro.wondermayank.in-4a6cf7?style=for-the-badge)](https://pomodoro.wondermayank.in)
+[![Made by wondermayank.in](https://img.shields.io/badge/Made%20by-wondermayank.in-1c2036?style=for-the-badge)](https://wondermayank.in)
+[![Contact](https://img.shields.io/badge/Contact-wondermayank.in%2Fcontact-7f90ff?style=for-the-badge)](https://wondermayank.in/contact)
+
+<br>
+
+<img src="og.png" alt="Lofi Study Timer preview" width="720">
+
+</div>
+
+---
+
+## Made by
+
+**[wondermayank.in](https://wondermayank.in)** builds free tools for students and creators.
+Questions, feedback or bug reports: **[wondermayank.in/contact](https://wondermayank.in/contact)**
+
+## What it can do
+
+| | |
+|---|---|
+| **Pomodoro timer** | Study, break and long break, with presets (Classic 25/5, Deep 50/10, Boards 90/15, Quick 15/3) or your own times on a dial. Uses real clock time, so it stays right while minimised. |
+| **Lofi scenes** | A looping lofi video for paper and pen, reading, laptop and books, laptop only, plus break, rest and nap scenes. Fullscreen clock included. |
+| **Sounds** | Generated lofi, rain, brown noise, or your own mp3 files. Volume slider, chime and vibration switches. |
+| **Plan** | Tasks that count their own Pomodoros, a time table, and an exam countdown above the timer. |
+| **Stats** | Today's minutes, daily goal, streak badges (3, 7, 14, 30, 100 days), weekly bar chart, heat-map calendar and subject totals. |
+| **Focus tools** | Strict mode, auto-continue, keep screen awake, keyboard shortcuts (Space, R, S, F). |
+| **Looks** | Light and dark theme, accent colours and a soft neumorphic design. |
+| **Offline** | A service worker saves the page and videos, so it opens without internet. |
+| **Android app** | Background timer, live "minutes left" notification, alerts at the end of each phase, and a home screen widget. |
+| **Desktop apps** | Tray or menu bar timer, always-on-top mini timer, global shortcuts, taskbar progress or dock badge, strict mode levels, idle detection, native notifications, launch at login and self-updating. |
+| **Welcome screen** | The app opens only after you tick the box agreeing to the Terms and Privacy Policy. |
+| **Private** | No account, no analytics, no ads. Everything is stored on your device. |
+
+## Download
+
+| Platform | Download |
+|---|---|
+| 🌐 **Website** | [pomodoro.wondermayank.in](https://pomodoro.wondermayank.in) |
+| 🤖 **Android** | [LofiStudy.apk](https://pomodoro.wondermayank.in/apk/LofiStudy.apk) |
+| 🪟 **Windows** | [LofiStudy-Windows.exe](https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Windows.exe) |
+| 🍎 **Mac** | [LofiStudy-Mac.dmg](https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Mac.dmg) |
+| 🐧 **Linux** | [LofiStudy-Linux.AppImage](https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Linux.AppImage) |
+| 📱 **iPhone / iPad** | Open the website in Safari, tap Share, then **Add to Home Screen** |
+
+### Install in one click or with a command
+
+Open **Settings → Install app** in the website. It detects your device and shows a download button, a one-click install (Chrome and Edge) and a command to copy.
+
+**Windows** (PowerShell)
+```powershell
+Invoke-WebRequest -Uri "https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Windows.exe" -OutFile "$env:TEMP\LofiStudy.exe"; Start-Process "$env:TEMP\LofiStudy.exe"
+```
+
+**Mac** (Terminal)
+```bash
+curl -L -o ~/Downloads/LofiStudy-Mac.dmg "https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Mac.dmg" && open ~/Downloads/LofiStudy-Mac.dmg
+```
+
+**Linux** (terminal)
+```bash
+curl -L -o LofiStudy.AppImage "https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Linux.AppImage" && chmod +x LofiStudy.AppImage && ./LofiStudy.AppImage
+```
+
+**Android** (optional, from a computer with adb, after downloading the APK)
+```bash
+adb install LofiStudy.apk
+```
+
+> The desktop builds are not code-signed yet, so your system may warn you.
+> **Windows:** SmartScreen → More info → Run anyway.
+> **Mac:** right-click the app → Open. If macOS says it is damaged, run `xattr -cr "/Applications/Lofi Study Timer.app"`.
+> **Linux:** `chmod +x LofiStudy-Linux.AppImage`, then run it.
+
+## Set up your own copy
+
+You need a GitHub account and a free Cloudflare account.
+
+1. **Fork** this repo (or download it and push it to your own repo) and keep the code on the `main` branch.
+2. In GitHub go to **Settings → Secrets and variables → Actions** and add:
+   - `CLOUDFLARE_API_TOKEN` (permission: *Cloudflare Pages: Edit*)
+   - `CLOUDFLARE_ACCOUNT_ID`
+3. Push to `main`. The **Deploy to Cloudflare Pages** workflow creates the `pomodoro` project and publishes the site.
+4. In Cloudflare go to **Workers & Pages → pomodoro → Custom domains** and add your domain.
+5. Replace `pomodoro.wondermayank.in` and `wondermayank/pomodoro` with your own in `index.html`, `manifest.json`, `capacitor.config.json`, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `desktop/main.js` and `desktop/package.json`.
+6. Run **Build APK** in the Actions tab for Android, and **Build Desktop** for Windows, Mac and Linux.
+7. Optional: put your own mp3 files in `music/` and list them in `TRACKS` in `index.html`.
+
+Please keep the "by wondermayank.in" credit in the footer if you share your copy.
+
+## What is in this repo
+
+| Path | Purpose |
+|---|---|
+| `index.html` | The whole app (HTML, CSS and JavaScript) for web, Android and desktop |
+| `terms.html`, `privacy.html` | Terms & Conditions and Privacy Policy |
+| `sw.js`, `manifest.json`, `offline.html` | Offline support and installable web app |
+| `llms.txt`, `llms-full.txt`, `sitemap.xml`, `robots.txt` | Information for AI assistants and search engines |
+| `desktop/` | Electron shell (tray, mini timer, shortcuts, updater) |
+| `android-widget/` | Android home screen widget |
+| `apk/` | Built Android APK |
+| `videos/`, `music/` | Scene videos and your own tracks |
+| `.github/workflows/` | Cloudflare deploy, APK build, desktop build |
+
+<details>
+<summary><b>Developer notes: apps, updates and background timer</b></summary>
+
+### One file, three editions
+One `index.html` serves the website, the Android app and the desktop apps. A tiny script in `<head>` sets `data-app` to `web`, `android` or `desktop` before the page paints. In CSS, give an element class `web-only` to show it only on the website, or `app-only` to show it only inside the apps.
+
+### App updates without reinstalling
+- **Screen, UI and code changes:** the apps open `https://pomodoro.wondermayank.in`, so every site deploy updates them automatically.
+- **New APK versions:** Android only updates in place if the new APK is signed with the same key and has a higher version. Create the key once:
   ```
   keytool -genkeypair -v -keystore lofi.jks -alias lofi -keyalg RSA -keysize 2048 -validity 10000
   ```
-  Convert it to text (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lofi.jks"))`, Mac/Linux: `base64 -w0 lofi.jks`) and add GitHub secrets `ANDROID_KEYSTORE_BASE64` (that text) and `ANDROID_KEYSTORE_PASSWORD` (your password). Keep lofi.jks safe and never commit it.
+  Convert it to text (PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("lofi.jks"))`, Mac/Linux: `base64 -w0 lofi.jks`) and add the GitHub secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`. Keep `lofi.jks` safe and never commit it.
 - Phones that installed an older debug-signed APK must uninstall once; after that, updates install over the top.
 
-## Offline version
-- **Website:** the service worker saves the page and all videos on the first visit, so it opens offline. A blue notice says you're offline and using the saved version.
-- **App:** the APK contains a full copy of the app. With internet it opens the live site (always updated). With no internet it opens the built-in copy and shows "You're using the offline version. It won't update...". That copy only changes when you install a new APK.
+### Offline
+- **Website:** the service worker saves the page and all videos on the first visit.
+- **Apps:** each build contains a full copy. With internet they open the live site; without it they open the built-in copy, which changes only when you install a new build.
+
+### Android background timer
+While a session runs, the app keeps a notification showing the minutes left and schedules alerts for the end of each study round and break. It uses `@capawesome-team/capacitor-android-foreground-service`. If the APK build fails, open the failed step in the Actions tab. Android may ask for notification permission the first time you press Start.
+
+### Android widget
+Long-press the home screen → Widgets → Lofi Study Timer. It shows a live countdown, the phase, the round and today's minutes. `android-widget/` holds the Java and resource files; the **Build APK** workflow copies them into the generated project. It needs a new APK install.
+
+### Desktop builds
+The **Build Desktop** workflow builds all three with Electron and publishes them to the **Releases** page under the tag `desktop`. Each run bumps the version to `1.0.<run number>` and uploads `latest*.yml`, `.zip` and `.blockmap` files that the updater reads, so do not delete them. Windows and Linux update in the background. On Mac the build is unsigned, so the app opens the `.dmg` download instead of replacing itself; real in-place updates need an Apple Developer certificate.
+
+### Desktop shortcuts
+`Ctrl/Cmd+Shift+P` start or pause from any app, `Ctrl/Cmd+Shift+M` mini timer. If another app owns a shortcut, it is skipped.
+
+</details>
+
+## Legal
+
+- [Terms & Conditions](terms.html)
+- [Privacy Policy](privacy.html)
+
+---
+
+<div align="center">
+
+Made with care by **[wondermayank.in](https://wondermayank.in)** · [Contact](https://wondermayank.in/contact)
+
+</div>

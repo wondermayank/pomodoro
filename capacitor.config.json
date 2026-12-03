@@ -1,1 +1,1 @@
-{"appId":"com.thunderstudy.lofistudy","appName":"Lofi Study Timer","webDir":"www","server":{"url":"https://pomodoro.wondermayank.in","errorPath":"index.html"}}
+{"appId": "com.thunderstudy.lofistudy", "appName": "Lofi Study Timer", "webDir": "www", "server": {"url": "https://pomodoro.wondermayank.in", "errorPath": "index.html"}, "android": {"appendUserAgent": "LofiStudyAndroid"}}

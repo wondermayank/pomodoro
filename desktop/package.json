@@ -1,0 +1,68 @@
+{
+  "name": "lofi-study-timer-desktop",
+  "version": "1.0.0",
+  "description": "Lofi Study Timer",
+  "author": "Wondermayank",
+  "main": "main.js",
+  "private": true,
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.thunderstudy.lofistudy.desktop",
+    "productName": "Lofi Study Timer",
+    "files": [
+      "main.js",
+      "preload.js",
+      "updater.js",
+      "mini.html",
+      "mini-preload.js",
+      "app/**"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": "universal"
+        },
+        {
+          "target": "zip",
+          "arch": "universal"
+        }
+      ],
+      "artifactName": "LofiStudy-Mac.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "LofiStudy-Windows.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "artifactName": "LofiStudy-Linux.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://github.com/wondermayank/pomodoro/releases/download/desktop"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9"
+  }
+}

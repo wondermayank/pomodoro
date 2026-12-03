@@ -1,0 +1,25 @@
+# Lofi Study Timer
+
+> Free Pomodoro study timer with lofi music, rain and brown-noise sounds, scene videos, tasks, a time table, exam countdown and study stats. Works as a website, an Android app, and Windows, Mac and Linux desktop apps. No account, no ads, no analytics. Made by wondermayank.in.
+
+Lofi Study Timer is a single-page web app at https://pomodoro.wondermayank.in. All user data stays on the device (local storage). The same index.html serves the website, the Android app (Capacitor) and the desktop apps (Electron).
+
+## Main pages
+- [Lofi Study Timer app](https://pomodoro.wondermayank.in/): the timer, planner, stats and settings
+- [Terms & Conditions](https://pomodoro.wondermayank.in/terms.html): usage terms
+- [Privacy Policy](https://pomodoro.wondermayank.in/privacy.html): what is stored and what is not
+- [Full description for LLMs](https://pomodoro.wondermayank.in/llms-full.txt): features, install steps, setup and FAQ
+
+## Downloads
+- [Android APK](https://pomodoro.wondermayank.in/apk/LofiStudy.apk)
+- [Windows installer](https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Windows.exe)
+- [Mac disk image](https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Mac.dmg)
+- [Linux AppImage](https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Linux.AppImage)
+
+## Maker and source
+- [wondermayank.in](https://wondermayank.in): the maker's site
+- [Contact](https://wondermayank.in/contact): questions, feedback, bug reports
+- [Source code](https://github.com/wondermayank/pomodoro): GitHub repository
+
+## Optional
+- [Sitemap](https://pomodoro.wondermayank.in/sitemap.xml)

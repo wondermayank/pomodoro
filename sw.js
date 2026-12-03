@@ -1,4 +1,4 @@
-const C='lofi-v3',F=['./','index.html','manifest.json','icon.png'],
+const C='lofi-v7',F=['./','index.html','terms.html','privacy.html','manifest.json','icon.png','icon-192.png'],
 M=['paper','book','laptopbooks','laptop','ready','break','rest','nap'].flatMap(n=>['videos/'+n+'.mp4','videos/'+n+'.jpg']);
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all([c.addAll(F),...M.map(u=>c.add(u).catch(()=>{}))])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>clients.claim())));

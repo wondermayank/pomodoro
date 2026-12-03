@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wroot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/wlabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/widget_tx" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:text="Lofi Study Timer"/>
+    <Chronometer android:id="@+id/wchrono" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/widget_ac" android:textSize="40sp" android:textStyle="bold" android:visibility="gone"/>
+    <TextView android:id="@+id/wtext" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/widget_ac" android:textSize="40sp" android:textStyle="bold" android:text="25:00"/>
+    <TextView android:id="@+id/wsub" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/widget_tx" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" android:text="Tap to start studying"/>
+    <TextView android:id="@+id/wfoot" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/widget_tx" android:alpha="0.7" android:textSize="11sp" android:layout_marginTop="2dp"/>
+</LinearLayout>

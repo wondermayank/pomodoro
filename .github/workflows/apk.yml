@@ -1,6 +1,6 @@
 name: Build APK
 on:
-  push: { branches: [main], paths-ignore: ['apk/**', '**.md'] }
+  push: { branches: [main], paths-ignore: ['apk/**', '**.md', 'desktop/**'] }
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -13,12 +13,32 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
-      - run: mkdir www && cp -r index.html offline.html manifest.json icon.png og.png videos music www/
+      - run: mkdir www && cp -r index.html offline.html terms.html privacy.html manifest.json icon.png icon-192.png og.png videos music www/
       - run: npx cap add android && npx cap sync android
-      - name: Allow notifications (background alerts)
+      - name: Android setup (permissions, background service, app icon)
         run: |
-          M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' $M
+          P=android/app/src/main/java/com/thunderstudy/lofistudy
+          mkdir -p $P && cp android-widget/*.java $P/
+          cp -r android-widget/res/. android/app/src/main/res/
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
+          perms=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%x for x in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','WAKE_LOCK','FOREGROUND_SERVICE','FOREGROUND_SERVICE_SPECIAL_USE'])
+          svc='        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="study timer"/></service>\n'
+          wg='        <receiver android:name=".TimerWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/timer_widget_info"/></receiver>\n'
+          s=s.replace('<application',perms+'    <application',1).replace('</application>',svc+wg+'    </application>',1)
+          open(p,'w').write(s)
+          PY
+          R=android/app/src/main/res
+          mkdir -p $R/drawable
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#FFFFFF" android:pathData="M12,2a10,10 0 1,0 0,20a10,10 0 1,0 0,-20zM12.5,7h-1.5v6l5,3 0.75,-1.2 -4.25,-2.5z"/></vector>' > $R/drawable/ic_stat_timer.xml
+          IM=$(command -v magick || command -v convert)
+          rm -rf $R/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            n=${d%%:*}; z=${d##*:}; mkdir -p $R/mipmap-$n
+            $IM icon.png -resize ${z}x${z} $R/mipmap-$n/ic_launcher.png
+            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_round.png
+            cp $R/mipmap-$n/ic_launcher.png $R/mipmap-$n/ic_launcher_foreground.png
+          done
       - name: Build and sign APK
         env:
           KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
