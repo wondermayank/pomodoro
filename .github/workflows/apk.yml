@@ -63,6 +63,7 @@ jobs:
         with: { name: LofiStudy-APK, path: LofiStudy.apk }
       - name: Commit APK to apk/ folder
         run: |
-          mkdir -p apk && cp LofiStudy.apk apk/LofiStudy.apk
           git config user.name "github-actions[bot]" && git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add apk/LofiStudy.apk && (git diff --cached --quiet || git commit -m "Update APK" ) && git pull --rebase origin main && git push
+          git fetch origin main && git checkout -B main origin/main
+          mkdir -p apk && cp LofiStudy.apk apk/LofiStudy.apk
+          git add apk/LofiStudy.apk && (git diff --cached --quiet || (git commit -m "Update APK" && git push))
