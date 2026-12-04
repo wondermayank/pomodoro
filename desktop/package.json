@@ -2,7 +2,8 @@
   "name": "lofi-study-timer-desktop",
   "version": "1.0.0",
   "description": "Lofi Study Timer",
-  "author": "Wondermayank",
+  "homepage": "https://pomodoro.wondermayank.in",
+  "author": "Wondermayank <contact@wondermayank.in>",
   "main": "main.js",
   "private": true,
   "devDependencies": {
@@ -69,6 +70,7 @@
         "rpm"
       ],
       "category": "Education",
+      "maintainer": "Wondermayank <contact@wondermayank.in>",
       "artifactName": "LofiStudy-Linux.${ext}"
     },
     "publish": [
