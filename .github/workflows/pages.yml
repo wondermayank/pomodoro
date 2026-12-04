@@ -7,7 +7,7 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir _site && cp -r index.html manifest.json sw.js icon.png og.png CNAME apk videos music _site/
+      - run: mkdir _site && cp -r index.html offline.html download.html terms.html privacy.html wheel.html manifest.json sw.js icon.png icon-192.png og.png CNAME apk videos music sticker screenshots _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
