@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/app desktop/build
-          cp -r index.html offline.html terms.html privacy.html wheel.html manifest.json icon.png icon-192.png videos sticker desktop/app/
+          cp -r index.html offline.html download.html terms.html privacy.html wheel.html manifest.json icon.png icon-192.png videos sticker screenshots desktop/app/
           cp icon.png desktop/build/icon.png
       - name: Build
         shell: bash

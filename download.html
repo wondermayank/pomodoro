@@ -6,7 +6,8 @@
 <title>Download Lofi Study Timer | Windows, Mac, Linux &amp; Android</title>
 <meta name="description" content="Download Lofi Study Timer for Windows, Mac, Linux, and Android. Includes Tiny mini timer, floating overlay timer, timetable, and offline support.">
 <link rel="icon" href="icon.png">
-<script>try{var c=JSON.parse(localStorage.lofi_cfg||'{}'),d=c.dark==null?matchMedia('(prefers-color-scheme: dark)').matches:c.dark;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>
+<script>try{if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed')}catch(e){}
+try{var c=JSON.parse(localStorage.lofi_cfg||'{}'),d=c.dark==null?matchMedia('(prefers-color-scheme: dark)').matches:c.dark;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}</script>
 <style>
 :root{
   color-scheme:light;
@@ -34,6 +35,8 @@ body{
     radial-gradient(500px circle at 88% 22%,color-mix(in srgb,#ec4899 10%,transparent),transparent 60%);
 }
 .w{position:relative;z-index:1;max-width:1080px;margin:auto;padding:24px 16px 72px;display:grid;gap:24px}
+html.embed header{display:none}
+html.embed .w{padding-bottom:130px}
 
 /* Top bar */
 header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;animation:fadeDown .5s ease-out both}
@@ -316,7 +319,7 @@ let curFilter='all';
 function renderHeroCTA(){
   document.getElementById('hero-os-ics').innerHTML=ICONS.win+ICONS.mac+ICONS.linux+ICONS.android;
   document.getElementById('hero-cta').innerHTML=PLATFORMS.map(p=>
-    '<a class="btn on" href="'+p.links[0].url+'" rel="noopener">'+ICONS[p.id]+' '+(p.id==='mac'?'macOS':p.name)+'</a>'
+    '<a class="btn on" href="'+p.links[0].url+'" target="_blank" rel="noopener"'+(p.id==='android'?' download':'')+'>'+ICONS[p.id]+' '+(p.id==='mac'?'macOS':p.name)+'</a>'
   ).join('');
 }
 
@@ -331,7 +334,7 @@ function render(sizes={}){
     d.style.setProperty('--pc',p.color);
     d.style.animationDelay=(idxCard*0.06)+'s';
     let h='<div class="phead"><div class="picon">'+ICONS[p.id]+'</div><div class="ptitle"><h3>'+esc(p.name)+(isMe?' <span class="rec-badge">Your device</span>':'')+'</h3><p class="sm">'+esc(p.desc)+'</p></div></div><div class="row">';
-    p.links.forEach(l=>{const sz=l.asset&&sizes[l.asset]?' ('+sizes[l.asset]+')':'';h+='<a class="btn '+(l.primary?'on':'')+'" href="'+l.url+'" rel="noopener">'+ICONS.dl+' '+esc(l.label+sz)+'</a>';});
+    p.links.forEach(l=>{const sz=l.asset&&sizes[l.asset]?' ('+sizes[l.asset]+')':'';h+='<a class="btn '+(l.primary?'on':'')+'" href="'+l.url+'" target="_blank" rel="noopener"'+(p.id==='android'?' download':'')+'>'+ICONS.dl+' '+esc(l.label+sz)+'</a>';});
     h+='</div>';
     if(p.qr){
       h+='<div class="qr-wrap"><div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data='+encodeURIComponent(p.qr)+'" width="96" height="96" alt="Scan QR to download Android APK"></div><div><strong style="font-size:13.5px">Scan on your phone</strong><p class="sm">Point your camera here to download LofiStudy.apk directly.</p></div></div>';
@@ -365,6 +368,7 @@ document.addEventListener('click',async e=>{
 
 renderHeroCTA();
 render();
+addEventListener('message',e=>{if(e.source===parent&&e.data&&e.data.lofiTheme)document.documentElement.dataset.theme=e.data.lofiTheme.dark?'dark':'light';});
 fetch('https://api.github.com/repos/wondermayank/pomodoro/releases/tags/desktop').then(r=>r.json()).then(rel=>{
   if(!rel||!rel.assets)return;
   const sizes={};let ver='';
