@@ -96,6 +96,8 @@ input{caret-color:var(--ac)}::placeholder{color:var(--tx);opacity:.5}::selection
 input:-webkit-autofill{-webkit-box-shadow:0 0 0 100px var(--bg) inset;-webkit-text-fill-color:var(--tx)}
 *{scrollbar-width:thin;scrollbar-color:var(--sd) transparent}::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:var(--sd);border-radius:8px}
 .view:not(.on){display:none!important}
+.view.on{animation:viewIn .28s cubic-bezier(.2,.9,.3,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
 /* one file, three editions: website, Android app, desktop app */
 [data-app=android] .web-only,[data-app=desktop] .web-only,[data-app=web] .app-only,[data-app=android] .keys{display:none!important}
 .desk-only{display:none}[data-app=desktop] .desk-only{display:block}
