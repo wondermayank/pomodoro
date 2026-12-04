@@ -17,6 +17,8 @@
       "main.js",
       "preload.js",
       "updater.js",
+      "update-ui.html",
+      "update-preload.js",
       "mini.html",
       "mini-preload.js",
       "mini/**",
@@ -42,6 +44,14 @@
       ],
       "artifactName": "LofiStudy-Mac.${ext}"
     },
+    "dmg": {
+      "title": "Lofi Study Timer",
+      "iconSize": 96,
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
     "win": {
       "target": [
         "nsis"
@@ -51,17 +61,15 @@
       "legalTrademarks": "wondermayank.in"
     },
     "nsis": {
-      "oneClick": false,
+      "oneClick": true,
       "perMachine": false,
-      "allowElevation": true,
-      "allowToChangeInstallationDirectory": true,
+      "allowElevation": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Lofi Study Timer",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
-      "uninstallDisplayName": "Lofi Study Timer",
-      "license": "build/license.txt"
+      "uninstallDisplayName": "Lofi Study Timer"
     },
     "linux": {
       "target": [
