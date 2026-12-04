@@ -80,8 +80,15 @@ details.card[open] summary{margin-bottom:14px}
 .mini.ic{padding:0;width:38px;height:38px}
 .mini:disabled{opacity:.4;cursor:not-allowed}
 #opts{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px;max-height:430px;overflow-y:auto;padding:6px}
-.orow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:18px;box-shadow:5px 5px 10px var(--shd),-5px -5px 10px var(--shl);animation:rise .3s both}
+.orow{position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-radius:18px;box-shadow:5px 5px 10px var(--shd),-5px -5px 10px var(--shl);animation:rise .3s both}
+.orow.has-img{min-height:92px;padding:12px;align-content:space-between}
+.orow.has-img .orow-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
+.orow.has-img::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(135deg,rgba(15,20,40,.58),rgba(15,20,40,.34));pointer-events:none}
+.orow.has-img>*:not(.orow-bg){position:relative;z-index:1}
+.orow.has-img .t{background:rgba(255,255,255,.88);color:#1b2240;box-shadow:0 2px 8px rgba(0,0,0,.22)}
 .orow.used{opacity:.45}
+.mini.study-now{background:linear-gradient(145deg,var(--acc2),var(--acc));color:var(--bink)}
+.mini.study-now svg{color:var(--bink)}
 .orow .t{flex:1 1 130px;width:auto}
 .orow input[type=color]{-webkit-appearance:none;appearance:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;box-shadow:3px 3px 6px var(--shd),-3px -3px 6px var(--shl)}
 .orow input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
@@ -122,6 +129,14 @@ html.dk .count .bad,html.dk .warn{color:#ff7b8c}
 @media(max-width:600px){.wrap{padding:10px 14px 50px}.wheelbox{max-width:min(100%,380px)}.spin{width:100%;max-width:340px;padding:14px 20px}.card{padding:16px;border-radius:24px}textarea{height:120px}.themes{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.pcard .row{flex-direction:column}.pcard .mini{width:100%;padding:11px}.count{flex-direction:column;gap:2px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 html.embed .wrap{padding-bottom:130px}
+.rounds{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-8px 0 0}
+.rpill{font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--base);color:var(--txt);box-shadow:inset 3px 3px 6px var(--shd),inset -3px -3px 6px var(--shl)}
+.rpill.now{color:var(--acc);box-shadow:3px 3px 6px var(--shd),-3px -3px 6px var(--shl)}
+.rpill b{color:var(--mut);font-weight:600;margin-right:4px}
+.badge.full{width:100%;height:160px;border-radius:24px}.badge.full::after{display:none}.badge.full img{border-radius:24px}
+.chw{display:inline-flex;align-items:center;gap:6px}.chw .sm{width:28px;height:28px}.chw .sm svg{width:14px;height:14px}
+.sub2{font-size:15px;font-weight:700;margin:14px 0 8px}
+.sadd{display:flex;gap:10px;align-items:center;margin-top:6px}
 </style>
 </head>
 <body>
@@ -139,6 +154,7 @@ try{var _c=JSON.parse(localStorage.lofi_cfg||"{}"),_d=_c.dark==null?matchMedia("
         <canvas id="cv" aria-label="Spinning wheel"></canvas>
       </div>
       <button class="spin" id="spin">SPIN</button>
+      <div class="rounds" id="rounds" hidden></div>
       <p class="hint">Tap the wheel, or flick it to spin at your own speed</p>
     </section>
     <aside>
@@ -153,6 +169,14 @@ try{var _c=JSON.parse(localStorage.lofi_cfg||"{}"),_d=_c.dark==null?matchMedia("
         <div class="row"><button class="mini" id="add"></button><button class="mini" id="shuf"></button><button class="mini" id="clr"></button></div>
         <p class="warn" id="warn"></p>
       </div>
+      <details class="card" open><summary>Subjects</summary>
+        <p class="hint" style="margin:0 0 10px;text-align:left">Tap a subject to put it on the wheel. Tap again to take it off.</p>
+        <div class="row" style="margin:0 0 10px"><button class="mini" id="fromtt"></button></div>
+        <div class="chips" id="subj"></div>
+        <div class="sub2">My subjects</div>
+        <div class="chips" id="mysub"></div>
+        <div class="sadd"><input class="txt" id="sname" maxlength="40" placeholder="Add your own subject" aria-label="New subject name"><label class="sm" id="simgl" title="Add image (optional)" aria-label="Add image"><span id="simgv"></span><input type="file" id="simg" accept="image/*" hidden></label><button class="mini" id="sadd">Add</button></div>
+      </details>
       <details class="card"><summary>Templates and import</summary>
         <div class="chips" id="tpls"></div>
         <textarea id="paste" placeholder="Paste a list, separated by commas or new lines" aria-label="Paste a list"></textarea>
@@ -165,6 +189,8 @@ try{var _c=JSON.parse(localStorage.lofi_cfg||"{}"),_d=_c.dark==null?matchMedia("
       <details class="card"><summary>Spin settings</summary>
         <label class="fld">Mode<select id="mode"><option value="normal">Normal</option><option value="norepeat">No repeat</option><option value="elim">Elimination</option></select></label>
         <p class="hint" id="mdesc" style="margin:0 0 6px;text-align:left"></p>
+        <label class="fld">Spins per round<select id="rnd"><option value="1">1 spin</option><option value="3">2 in a round (3 spins)</option></select></label>
+        <p class="hint" id="rdesc" style="margin:0 0 6px;text-align:left"></p>
         <label class="fld">Spin time<select id="dur"><option value="3">3 seconds</option><option value="6">6 seconds</option><option value="9">9 seconds</option><option value="14">14 seconds</option></select></label>
         <label class="fld">Tick sound<select id="tick"><option value="soft">Soft</option><option value="click">Click</option><option value="wood">Wood</option><option value="off">Silent</option></select></label>
         <div class="fld">Vibration<button class="mini" id="hap" aria-pressed="true"></button></div>
@@ -180,12 +206,13 @@ try{var _c=JSON.parse(localStorage.lofi_cfg||"{}"),_d=_c.dark==null?matchMedia("
 </div>
 
 <div class="pop" id="pop" hidden>
-  <div class="pcard" role="dialog" aria-modal="true" aria-labelledby="pw">
+  <div class="pcard" id="pcard" role="dialog" aria-modal="true" aria-labelledby="pw">
     <div class="badge" id="pe"></div>
     <p id="plabel">The wheel picked</p>
     <h3 id="pw"></h3>
     <p class="psub" id="psub" hidden></p>
     <div class="row">
+      <button class="mini study-now" id="studynow" hidden></button>
       <button class="mini" id="again"></button>
       <button class="mini" id="shr"></button>
       <button class="mini" id="rem"></button>
@@ -245,77 +272,7 @@ Highlighter|#fff275,#ff8ba7,#7bdff2,#b2f7ef
 Focus Tomato|#ff6b6b,#ffa07a,#ffe3d3,#c44545
 Science Lab|#00b4d8,#90e0ef,#48cae4,#0077b6
 Maths Grid|#3a86ff,#8338ec,#ff006e,#ffbe0b
-Late Night Tea|#1b263b,#415a77,#778da9,#e0e1dd`],
-["Anime","sparkle",["sparkle","fire","moon","star"],`Sakura Spirit|#ffb7c5,#ff8fab,#ffc8dd,#fb6f92
-Shonen Fire|#ff6b35,#f7c59f,#efefd0,#d1322a
-Neo Tokyo|#ff2e97,#00e5ff,#7b2ff7,#ffe600
-Magical Girl|#ff99c8,#fcf6bd,#d0f4de,#a9def9
-Ocean Spirit|#4cc9f0,#4895ef,#4361ee,#3f37c9
-Ninja Night|#2b2d42,#8d99ae,#ef233c,#edf2f4
-Spirit Forest|#52b788,#95d5b2,#d8f3dc,#2d6a4f
-Moon Kingdom|#c77dff,#e0aaff,#9d4edd,#7b2cbf
-Mecha Steel|#adb5bd,#495057,#00b4d8,#ff595e
-Cat Cafe|#f4a261,#e9c46a,#f1faee,#e76f51`],
-["Pro","chart",["chart","crown","rocket"],`Corporate Blue|#1d3557,#457b9d,#a8dadc,#f1faee
-Slate Minimal|#2b2d42,#8d99ae,#edf2f4,#5c6784
-Executive Gold|#222831,#393e46,#d4a017,#eeeeee
-Boardroom|#264653,#2a9d8f,#e9c46a,#e76f51
-Clean White|#f8f9fa,#dee2e6,#adb5bd,#6c757d
-Navy Steel|#14213d,#fca311,#e5e5e5,#3a4a6b
-Forest Finance|#1b4332,#2d6a4f,#74c69d,#d8f3dc
-Burgundy Law|#590d22,#800f2f,#c9184a,#ffb3c1
-Tech Startup|#6366f1,#8b5cf6,#06b6d4,#e0e7ff
-Monochrome|#111827,#374151,#9ca3af,#e5e7eb`],
-["Funny","smile",["smile","bolt","star"],`Banana Party|#ffe135,#ffb703,#fb8500,#8ecae6
-Meme Pop|#ff006e,#fb5607,#ffbe0b,#3a86ff
-Pizza Time|#e63946,#f4a261,#ffd166,#2a9d8f
-Goofy Ghost|#e0e1dd,#b8c0ff,#bbd0ff,#ffd6ff
-Clown Fiesta|#ff595e,#ffca3a,#8ac926,#1982c4
-Bubblegum Chaos|#ff70a6,#ff9770,#ffd670,#70d6ff
-Taco Tuesday|#f4d35e,#ee964b,#f95738,#0d3b66
-Alien Snack|#80ed99,#57cc99,#38a3a5,#22577a
-Rubber Duck|#ffd60a,#ffc300,#ffea00,#4cc9f0
-Unicorn Sneeze|#f72585,#b5179e,#7209b7,#4cc9f0`],
-["Cute","heart",["heart","cat","cloud","star"],`Candy Floss|#ffc8dd,#ffafcc,#bde0fe,#a2d2ff
-Baby Blue|#cae9ff,#a9d6ff,#89c2ff,#5fa8d3
-Strawberry Milk|#ffb3c6,#ff8fab,#ffe5ec,#fb6f92
-Peachy|#ffcdb2,#ffb4a2,#e5989b,#b5838d
-Lavender Dream|#e2cfea,#cdb4db,#bde0fe,#ffc8dd
-Mint Cloud|#d8f3dc,#b7e4c7,#95d5b2,#caf0f8
-Bunny Hop|#fff0f3,#ffccd5,#ffb3c1,#ff8fa3
-Teddy Bear|#d4a373,#e9edc9,#faedcd,#ccd5ae
-Rainbow Pastel|#ffadad,#ffd6a5,#fdffb6,#caffbf
-Starry Baby|#a2d2ff,#bde0fe,#ffafcc,#fff3b0`],
-["Nature","leaf",["leaf","sun","drop","cloud"],`Forest Walk|#2d6a4f,#52b788,#95d5b2,#b7e4c7
-Sunset Beach|#ff7b54,#ffb26b,#ffd56b,#939b62
-Desert Dune|#e9c46a,#f4a261,#e76f51,#8a5a44
-Aurora Sky|#00f5d4,#9b5de5,#00bbf9,#f15bb5
-Autumn Leaves|#bc4749,#f2e8cf,#a7c957,#386641
-Spring Meadow|#ccd5ae,#e9edc9,#fefae0,#faedcd
-Deep Ocean|#03045e,#0077b6,#00b4d8,#90e0ef
-Snowy Peak|#e0fbfc,#c2dfe3,#9db4c0,#5c6b73
-Tropical Fruit|#ff9f1c,#ffbf69,#2ec4b6,#cbf3f0
-Rainy Day|#6c757d,#adb5bd,#74c0fc,#4dabf7`],
-["Neon","bolt",["bolt","sparkle","star"],`Cyber Pink|#ff00a8,#00e5ff,#7a00ff,#ffee00
-Electric Blue|#00d4ff,#0077ff,#6a00ff,#00ffd5
-Toxic Green|#39ff14,#00ffa3,#ccff00,#00b36b
-Synthwave|#ff2a6d,#05d9e8,#d1f7ff,#7700a6
-Laser Lime|#d4ff00,#00ff95,#00c2ff,#ff00e6
-Hot Orange|#ff6a00,#ff0055,#ffd000,#ff3d00
-Violet Pulse|#bf00ff,#7a00ff,#ff00c8,#00e1ff
-Retro Arcade|#ff0054,#ffbd00,#00f5d4,#3a0ca3
-Glow Night|#00f0ff,#ff00aa,#ffe600,#9d00ff
-Candy Neon|#ff7bff,#7bffea,#fff67b,#7ba8ff`],
-["Festive","gift",["gift","fire","star","heart"],`Diwali Lights|#ff9f1c,#ffbf69,#e71d36,#6a040f
-Holi Colours|#ff0a54,#ffbe0b,#3a86ff,#8ac926
-Birthday Bash|#ff70a6,#ffd670,#70d6ff,#e9ff70
-Christmas|#c1121f,#2d6a4f,#f8f9fa,#ffd60a
-Eid Moon|#0b6e4f,#f6e27f,#f8f9fa,#1b4332
-Rakhi Fest|#ff8fa3,#ffc971,#ffe5b4,#c9184a
-Halloween|#ff7f11,#3d348b,#1b1b1e,#7cb518
-New Year|#ffd700,#1d3557,#c0c0c0,#e63946
-Summer Fest|#ff9f1c,#2ec4b6,#ff4d6d,#ffe66d
-Love Hearts|#ff4d6d,#ff758f,#ffb3c1,#c9184a`]
+Late Night Tea|#1b263b,#415a77,#778da9,#e0e1dd`]
 ];
 const THEMES=[];
 CATS.forEach(([c,,ics,t])=>t.split("\n").forEach((l,i)=>{const[a,b]=l.trim().split("|");THEMES.push({cat:c,name:a,col:b.split(","),ic:ics[i%ics.length]});}));
@@ -325,9 +282,10 @@ const ICN=["star","heart","bolt","leaf","moon","sun","cloud","rocket","crown","g
 const TPL={"Study subjects":["Maths","Physics","Chemistry","Biology","English","Accounts","Break time"],"Yes or No":["Yes","No","Maybe","Ask again"],"Truth or Dare":["Truth","Dare","Skip","Double dare"],"What to eat":["Pizza","Biryani","Pasta","Burger","Dosa","Paratha","Momos","Salad"],"Who goes first":["Player 1","Player 2","Player 3","Player 4"],"Chores":["Dishes","Laundry","Sweeping","Cooking","Shopping","Rest day"],"Weekend plan":["Movie","Picnic","Study","Games","Sleep","Cooking"],"Numbers 1 to 10":["1","2","3","4","5","6","7","8","9","10"]};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const mk=t=>({id:uid(),text:t||"",img:null,color:null,icon:null,w:1,used:false});
-const mkW=(name,list,th)=>({id:uid(),name,opts:list.map(mk),theme:th||"Notebook Blue",logo:null,set:{mode:"normal",dur:6,tick:"soft",hap:true},hist:[]});
+const mkW=(name,list,th)=>({id:uid(),name,opts:list.map(mk),theme:th||"Notebook Blue",logo:null,set:{mode:"normal",rnd:1,dur:6,tick:"soft",hap:true},hist:[]});
 let S=null;try{S=JSON.parse(localStorage.getItem("wheel-v3"));}catch(e){}
 if(!S||!S.wheels||!S.wheels.length){S={cur:"",wheels:[mkW("Study plan",TPL["Study subjects"])]};}
+S.lib=S.lib||[];
 let w=S.wheels.find(x=>x.id===S.cur)||S.wheels[0];S.cur=w.id;
 let theme=THEMES.find(t=>t.name===w.theme)||THEMES[0],cat=theme.cat,rot=0,spinning=false,actx=null,lastWin=null,drag=null,tt,ct;
 const cv=$("#cv"),ctx=cv.getContext("2d"),ptr=$("#ptr"),pop=$("#pop"),O=$("#opts");
@@ -339,7 +297,11 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,t)=>{const x=hex(a),y=hex(b);return"#"+x.map((v,i)=>Math.round(v*t+y[i]*(1-t)).toString(16).padStart(2,"0")).join("");};
 const ink=h=>{const[r,g,b]=hex(h);return(r*.299+g*.587+b*.114)>150?"#1b2240":"#ffffff";};
 const IMG={};
-function img(src){if(!src)return null;let i=IMG[src];if(!i){i=IMG[src]=new Image();i.onload=()=>draw();i.src=src;}return i.complete&&i.naturalWidth?i:null;}
+const DOM={};
+function dominant(i){try{const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(i,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let r=0,g=0,b=0,k=0;for(let p=0;p<d.length;p+=4){if(d[p+3]<40)continue;const mx=Math.max(d[p],d[p+1],d[p+2]),mn=Math.min(d[p],d[p+1],d[p+2]),q=1+2*((mx-mn)/(mx||1));r+=d[p]*q;g+=d[p+1]*q;b+=d[p+2]*q;k+=q;}if(!k)return null;return"#"+[r,g,b].map(v=>Math.round(v/k).toString(16).padStart(2,"0")).join("");}catch(e){return null;}}
+function img(src){if(!src)return null;let i=IMG[src];if(!i){i=IMG[src]=new Image();i.onload=()=>{DOM[src]=dominant(i);paintPickers();draw();};i.src=src;}return i.complete&&i.naturalWidth?i:null;}
+const domOf=s=>s?(img(s),DOM[s]||null):null;
+function paintPickers(){O.querySelectorAll(".orow").forEach(r=>{const o=w.opts.find(x=>x.id===r.dataset.id);if(o&&!o.color&&o.img&&DOM[o.img])r.querySelector("[type=color]").value=DOM[o.img];});}
 function shrink(file,px,type,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=c.height=px;const x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,px,px);cb(c.toDataURL(type,.8));};im.onerror=()=>toast("Could not read that image");im.src=r.result;};r.readAsDataURL(file);}
 
 /* undo / redo */
@@ -354,32 +316,60 @@ function jump(a,b){clearTimeout(ct);commit();if(!a.length)return;b.push(lastJ);l
 const ok=o=>o.text.trim()||o.img;
 const active=()=>w.opts.filter(o=>ok(o)&&!o.used);
 const DUMMY={L:[{text:"Add",w:1},{text:"options",w:1}],st:[0,Math.PI],sp:[Math.PI,Math.PI]};
-function geo(){const L=active(),tot=L.reduce((a,o)=>a+o.w,0)||1;let c=0;const st=L.map(o=>{const s=c/tot*TAU;c+=o.w;return s;});return{L,st,sp:L.map(o=>o.w/tot*TAU)};}
+const wt=o=>w.set.mode==="elim"?1:o.w;
+function geo(){const L=active(),tot=L.reduce((a,o)=>a+wt(o),0)||1;let c=0;const st=L.map(o=>{const s=c/tot*TAU;c+=wt(o);return s;});return{L,st,sp:L.map(o=>wt(o)/tot*TAU)};}
+let LA=null,RR=[],RC=-1;
+const RND=()=>w.set.rnd===3?3:1;
+/* smooth resize after an elimination: the rest slide to equal size, the picked slice closes up */
+function geoV(){
+  const g=geo();if(!LA)return g;
+  const t=LA.t0==null?0:Math.min(1,(performance.now()-LA.t0)/520);
+  if(t>=1){LA=null;return g;}
+  const e=1-Math.pow(1-t,3),st=[],sp=[],fc={};
+  g.L.forEach((o,i)=>{const f=LA.from[o.id];if(!f){st.push(g.st[i]);sp.push(g.sp[i]);return;}
+    const a0=f[0]+(g.st[i]-f[0])*e,e0=f[0]+f[1],a1=e0+(g.st[i]+g.sp[i]-e0)*e;st.push(a0);sp.push(a1-a0);fc[o.id]=f[2];});
+  let gh=null;if(LA.gh){const h=LA.gh;gh={o:h.o,col:h.col,a0:h.s+(h.nb-h.s)*e,a1:h.e+(h.nb-h.e)*e};}
+  return{L:g.L,st,sp,gh,fc,e};
+}
+const colOf=(o,i,n)=>{const c=theme.col;if(o.color)return o.color;const d=domOf(o.img);if(d)return d;return(i===n-1&&n>1&&i%c.length===0)?c[1]:c[i%c.length];};
 const idxAt=(a,g)=>{const p=(((-Math.PI/2-a)%TAU)+TAU)%TAU;for(let i=g.st.length-1;i>=0;i--)if(p>=g.st[i])return i;return 0;};
 const canSpin=()=>{const n=active().length;return w.set.mode==="norepeat"?n>=1:n>=2;};
 
+function slice(o,col,a0,sp,Wd,r){
+  if(sp<1e-4)return;
+  const path=()=>{ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,a0,a0+sp);ctx.closePath();};
+  path();ctx.fillStyle=col;ctx.fill();
+  const im=img(o.img),mid=a0+sp/2;
+  if(im){/* the picture fills the whole slice and the slice takes its colour */
+    ctx.save();ctx.clip();ctx.rotate(mid);
+    const full=sp>Math.PI*.99,x0=full?-r:0,rw=full?2*r:r,tw=full?2*r:2*r*Math.sin(Math.min(sp/2,Math.PI/2))+4;
+    const sc=Math.max(rw/im.naturalWidth,tw/im.naturalHeight),dw=im.naturalWidth*sc,dh=im.naturalHeight*sc;
+    ctx.drawImage(im,x0+rw/2-dw/2,-dh/2,dw,dh);
+    const gr=ctx.createLinearGradient(0,0,r,0);gr.addColorStop(0,col+"14");gr.addColorStop(.55,col+"33");gr.addColorStop(1,col+"88");
+    ctx.fillStyle=gr;ctx.fillRect(-r,-r,2*r,2*r);ctx.restore();
+  }
+  path();ctx.lineWidth=Math.max(1,Wd/260);ctx.strokeStyle=DK?"rgba(18,22,42,.75)":"rgba(255,255,255,.8)";ctx.stroke();
+  if(sp<.06)return;
+  ctx.save();ctx.rotate(mid);
+  const fs=Math.max(Wd/46,Math.min(Wd/19,r*sp*.42)),fg=ink(col),z=Math.min(r*.2,r*sp*.8,fs*1.05),showIc=!im&&sp>TAU/36;
+  ctx.font="700 "+fs+'px "Baloo 2","Trebuchet MS",sans-serif';ctx.textAlign="right";ctx.textBaseline="middle";
+  let t=o.text||"",t0=t,maxw=r*(showIc?.5:.7);while(t.length>1&&ctx.measureText(t).width>maxw)t=t.slice(0,-1);
+  if(t!==t0)t=t.slice(0,-1)+"…";
+  const tx=showIc?r*.76:r*.92;
+  if(im&&t){ctx.lineJoin="round";ctx.lineWidth=fs*.3;ctx.strokeStyle=col;ctx.strokeText(t,tx,0);}
+  ctx.fillStyle=fg;ctx.fillText(t,tx,0);
+  if(showIc&&(o.text||o.icon)){ctx.translate(r*.89,0);ctx.rotate(Math.PI/2);ctx.translate(-z/2,-z/2);ctx.scale(z/24,z/24);ctx.globalAlpha=.9;ctx.fill(P[o.icon||theme.ic],"evenodd");}
+  ctx.restore();
+}
 function draw(){
   const d=Math.min(devicePixelRatio||1,2),cw=cv.clientWidth;if(!cw)return;
   if(cv.width!==Math.round(cw*d))cv.width=cv.height=Math.round(cw*d);
-  const Wd=cv.width,R=Wd/2,r=R*.94,c=theme.col;let g=geo();if(!g.L.length)g=DUMMY;const n=g.L.length;
+  const Wd=cv.width,R=Wd/2,r=R*.94,c=theme.col;let g=geoV();if(!g.L.length&&!g.gh)g=DUMMY;const n=g.L.length;
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,Wd,Wd);ctx.save();ctx.translate(R,R);
   ctx.beginPath();ctx.arc(0,0,R-1,0,TAU);ctx.fillStyle=RIM();ctx.fill();
-  g.L.forEach((o,i)=>{
-    let col=o.color||c[i%c.length];if(!o.color&&i===n-1&&n>1&&i%c.length===0)col=c[1];
-    const a0=rot+g.st[i],sp=g.sp[i];
-    ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,a0,a0+sp);ctx.closePath();ctx.fillStyle=col;ctx.fill();
-    ctx.lineWidth=Math.max(1,Wd/260);ctx.strokeStyle=DK?"rgba(18,22,42,.75)":"rgba(255,255,255,.8)";ctx.stroke();
-    ctx.save();ctx.rotate(a0+sp/2);
-    const im=img(o.img),fs=Math.max(Wd/46,Math.min(Wd/19,r*sp*.42)),fg=ink(col),z=Math.min(r*.2,r*sp*.8,fs*(im?1.9:1.05)),showIc=!!im||sp>TAU/36;
-    ctx.font="700 "+fs+'px "Baloo 2","Trebuchet MS",sans-serif';ctx.textAlign="right";ctx.textBaseline="middle";ctx.fillStyle=fg;
-    let t=o.text||"",t0=t,maxw=r*(showIc?.5:.7);while(t.length>1&&ctx.measureText(t).width>maxw)t=t.slice(0,-1);
-    if(t!==t0)t=t.slice(0,-1)+"…";
-    ctx.fillText(t,showIc?r*.76:r*.92,0);
-    if(showIc){ctx.translate(r*.89,0);ctx.rotate(Math.PI/2);
-      if(im){ctx.beginPath();ctx.arc(0,0,z/2,0,TAU);ctx.save();ctx.clip();ctx.drawImage(im,-z/2,-z/2,z,z);ctx.restore();ctx.lineWidth=z/14;ctx.strokeStyle=RIM();ctx.stroke();}
-      else if(o.text||o.icon){ctx.translate(-z/2,-z/2);ctx.scale(z/24,z/24);ctx.globalAlpha=.9;ctx.fill(P[o.icon||theme.ic],"evenodd");}}
-    ctx.restore();
-  });
+  const items=g.L.map((o,i)=>{const nc=colOf(o,i,n),oc=g.fc&&g.fc[o.id];return{o,col:oc?mix(nc,oc,g.e):nc,a0:rot+g.st[i],sp:g.sp[i]};});
+  if(g.gh)items.push({o:g.gh.o,col:g.gh.col,a0:rot+g.gh.a0,sp:Math.max(0,g.gh.a1-g.gh.a0)});
+  items.forEach(it=>slice(it.o,it.col,it.a0,it.sp,Wd,r));
   ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.lineWidth=Wd/70;ctx.strokeStyle=RIM();ctx.stroke();
   for(let i=0;i<24;i++){const a=i/24*TAU+rot*.2;ctx.beginPath();ctx.arc(Math.cos(a)*R*.97,Math.sin(a)*R*.97,Wd/130,0,TAU);ctx.fillStyle=c[i%c.length];ctx.fill();}
   ctx.beginPath();ctx.arc(0,0,R*.16,0,TAU);ctx.fillStyle=RIM();ctx.shadowColor="rgba(0,0,0,.35)";ctx.shadowBlur=Wd/40;ctx.fill();ctx.shadowBlur=0;
@@ -397,13 +387,16 @@ function tick(){const t=w.set.tick;if(t==="soft")beep(880+Math.random()*120,.05,
   if(!reduce){ptr.classList.remove("bump");void ptr.offsetWidth;ptr.classList.add("bump");}}
 
 /* spinning */
-function run(pos,T){
-  spinning=true;refresh();audio();const g=geo(),t0=performance.now();let last=idxAt(rot,g);
+function run(pos,T,cb){
+  LA=null;spinning=true;refresh();audio();const g=geo(),t0=performance.now();let last=idxAt(rot,g);
   (function f(now){const t=Math.min(now-t0,T);rot=pos(t);draw();const k=idxAt(rot,g);if(k!==last){last=k;tick();}
-    if(t<T)requestAnimationFrame(f);else done(g);})(t0);
+    if(t<T)requestAnimationFrame(f);else (cb||done)(g);})(t0);
 }
+const runP=(pos,T)=>new Promise(r=>run(pos,T,r));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function spin(){
   if(spinning||!canSpin())return;
+  if(RND()===3&&active().length>1){spinRound();return;}
   const from=rot,total=(6+Math.random()*4)*TAU+Math.random()*TAU,T=reduce?1200:w.set.dur*1000*(.9+Math.random()*.25);
   run(t=>from+total*(1-Math.pow(1-t/T,4)),T);
 }
@@ -412,22 +405,70 @@ function flick(v){
   run(t=>from+dir*(v0/k)*(1-Math.exp(-k*t)),T);
 }
 const nm=o=>o.text||"Image option";
-function done(g){
-  spinning=false;const o=g.L[idxAt(rot,g)],m=w.set.mode;lastWin=o;let sub="";
-  w.hist.unshift({t:Date.now(),x:nm(o)});w.hist=w.hist.slice(0,30);
-  if(m==="norepeat"){o.used=true;if(!active().length){w.opts.forEach(x=>x.used=false);toast("Every option was picked. The wheel is reset.");}}
-  else if(m==="elim"&&w.opts.length>1){w.opts=w.opts.filter(x=>x!==o);if(w.opts.length===1)sub="Last one standing: "+nm(w.opts[0]);}
-  sync();rows();histUI();
-  $("#pe").innerHTML=o.img?'<img alt="">':svg(o.icon||theme.ic);if(o.img)$("#pe img").src=o.img;
-  $("#plabel").textContent=m==="elim"?"Eliminated":"The wheel picked";$("#pw").textContent=nm(o);
-  $("#psub").hidden=!sub;$("#psub").textContent=sub;$("#rem").hidden=m!=="normal";
+
+/* 2 in a round: 3 spins, the one that comes most often wins, all different = again */
+function pickW(L){const tot=L.reduce((a,o)=>a+wt(o),0);let r=Math.random()*tot;for(const o of L){r-=wt(o);if(r<=0)return o;}return L[L.length-1];}
+function spinTo(o,T){
+  const g=geo(),i=g.L.indexOf(o);if(i<0)return Promise.resolve(false);
+  const from=rot,want=-Math.PI/2-(g.st[i]+g.sp[i]*(.18+Math.random()*.64));
+  const total=(3+Math.floor(Math.random()*2))*TAU+((((want-from)%TAU)+TAU)%TAU);
+  return runP(t=>from+total*(1-Math.pow(1-t/T,4)),T).then(()=>true);
+}
+function showRounds(res,cur){
+  RR=res;RC=cur;const b=$("#rounds");b.hidden=RND()!==3;if(b.hidden)return;b.innerHTML="";
+  for(let k=0;k<3;k++){const p=document.createElement("span");p.className="rpill"+(k===cur?" now":"");const x=document.createElement("b");x.textContent="Spin "+(k+1);p.append(x,res[k]?nm(res[k]):"…");b.appendChild(p);}
+}
+async function spinRound(){
+  const L=active(),res=[],T=reduce?900:Math.max(1800,w.set.dur*1000*.5);
+  spinning=true;showRounds(res,0);
+  for(let k=0;k<3;k++){
+    let pool=L;if(k===2&&res[0]===res[1]&&L.length>1)pool=L.filter(x=>x!==res[0]);/* never the same one 3 times */
+    const o=pickW(pool);showRounds(res,k);
+    if(!(await spinTo(o,T))){spinning=false;showRounds([],-1);refresh();return;}
+    res.push(o);showRounds(res,k+1<3?k+1:-1);if(k<2)await sleep(550);
+  }
+  const cnt=new Map();res.forEach(o=>cnt.set(o,(cnt.get(o)||0)+1));
+  let best=null,bc=0;cnt.forEach((c,o)=>{if(c>bc){bc=c;best=o;}});
+  const line=res.map(nm).join(" → ");
+  showRounds(res,-1);
+  if(bc>=2)finish(best,"Came "+bc+" of 3: "+line);else again(res);
+}
+function again(res){
+  spinning=false;RC=-1;const line=res.map(nm).join(", ");
+  w.hist.unshift({t:Date.now(),x:"Again (all different: "+line+")"});w.hist=w.hist.slice(0,30);histUI();
+  $("#pe").className="badge";$("#pe").innerHTML=svg("redo");$("#pcard").style.background="";
+  $("#plabel").textContent="All 3 were different";$("#pw").textContent="Again!";
+  $("#psub").hidden=false;$("#psub").textContent=line;$("#rem").hidden=true;$("#studynow").hidden=true;
   pop.hidden=false;$("#again").focus();
+  [392,330].forEach((f,i)=>setTimeout(()=>beep(f,.22,.08,"sine"),i*140));
+  refresh();
+}
+function done(g){finish(g.L[idxAt(rot,g)],null);}
+function finish(o,info){
+  spinning=false;RC=-1;const m=w.set.mode;lastWin=o;let sub=info||"";
+  w.hist.unshift({t:Date.now(),x:nm(o)+(info?" ("+info+")":"")});w.hist=w.hist.slice(0,30);
+  if(m==="norepeat"){o.used=true;if(!active().length){w.opts.forEach(x=>x.used=false);toast("Every option was picked. The wheel is reset.");}}
+  else if(m==="elim"&&active().length>1){
+    const g0=geo(),n0=g0.L.length,i0=g0.L.indexOf(o),from={};
+    g0.L.forEach((x,i)=>from[x.id]=[g0.st[i],g0.sp[i],colOf(x,i,n0)]);
+    const col0=colOf(o,i0,n0);w.opts=w.opts.filter(x=>x!==o);
+    const g1=geo(),nx=g0.L[i0+1],nb=nx?g1.st[g1.L.indexOf(nx)]:TAU;
+    LA={t0:null,from,gh:{o,col:col0,s:g0.st[i0],e:g0.st[i0]+g0.sp[i0],nb}};/* waits until the card is closed */
+    const rest=active();if(rest.length===1)sub=(sub?sub+". ":"")+"Last one standing: "+nm(rest[0]);
+  }
+  sync();rows();histUI();
+  const pe=$("#pe"),dm=o.img&&domOf(o.img);
+  pe.className="badge"+(o.img?" full":"");pe.innerHTML=o.img?'<img alt="">':svg(o.icon||theme.ic);if(o.img)pe.querySelector("img").src=o.img;
+  $("#pcard").style.background=dm?"linear-gradient(160deg,"+dm+"66,var(--base) 70%)":"";
+  $("#plabel").textContent=m==="elim"?"Eliminated":"The wheel picked";$("#pw").textContent=nm(o);
+  $("#psub").hidden=!sub;$("#psub").textContent=sub;$("#rem").hidden=m!=="normal";$("#studynow").hidden=!o.text;
+  pop.hidden=false;$(o.text?"#studynow":"#again").focus();
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25,.09,"sine"),i*110));
   if(w.set.hap&&navigator.vibrate)navigator.vibrate([40,40,80]);
   if(!reduce)confetti();
   refresh();
 }
-const closePop=()=>{pop.hidden=true;};
+const closePop=()=>{pop.hidden=true;if(LA&&LA.t0==null){LA.t0=performance.now();(function f(){draw();if(LA)requestAnimationFrame(f);})();}};
 const fx=$("#fx"),fc=fx.getContext("2d");let parts=[];
 function confetti(){
   fx.width=innerWidth;fx.height=innerHeight;
@@ -457,18 +498,18 @@ async function share(){
 function rows(){
   O.innerHTML="";
   w.opts.forEach((o,i)=>{
-    const d=document.createElement("div");d.className="orow"+(o.used?" used":"");d.dataset.id=o.id;
-    d.innerHTML='<input type="color" aria-label="Slice colour" title="Slice colour"><input class="txt t" maxlength="40" placeholder="Type an option" aria-label="Option text"><button class="sm" data-a="icon" aria-label="Change icon" title="Change icon"></button>'+(o.img?'<button class="sm" data-a="rmimg" aria-label="Remove image" title="Tap to remove image"><img alt=""></button>':'<label class="sm" title="Add image" aria-label="Add image">'+svg("image")+'<input type="file" accept="image/*" hidden></label>')+'<span class="wt"><button class="sm" data-a="wm" aria-label="Lower chance">−</button><b title="Chance weight">×'+o.w+'</b><button class="sm" data-a="wp" aria-label="Higher chance">+</button></span><button class="sm" data-a="del" aria-label="Delete option">'+svg("x")+'</button>';
-    d.querySelector("[type=color]").value=o.color||theme.col[i%theme.col.length];
+    const d=document.createElement("div");d.className="orow"+(o.used?" used":"")+(o.img?" has-img":"");d.dataset.id=o.id;
+    d.innerHTML=(o.img?'<img class="orow-bg" alt="">':'')+'<input type="color" aria-label="Slice colour" title="Slice colour"><input class="txt t" maxlength="40" placeholder="Type an option" aria-label="Option text"><button class="sm" data-a="icon" aria-label="Change icon" title="Change icon"></button>'+(o.img?'<button class="sm" data-a="rmimg" aria-label="Remove image" title="Remove image">'+svg("x")+'</button>':'<label class="sm" title="Add image" aria-label="Add image">'+svg("image")+'<input type="file" accept="image/*" hidden></label>')+(w.set.mode==="elim"?"":'<span class="wt"><button class="sm" data-a="wm" aria-label="Lower chance">−</button><b title="Chance weight">×'+o.w+'</b><button class="sm" data-a="wp" aria-label="Higher chance">+</button></span>')+'<button class="sm" data-a="del" aria-label="Delete option">'+svg("trash")+'</button>';
+    d.querySelector("[type=color]").value=o.color||domOf(o.img)||theme.col[i%theme.col.length];
     d.querySelector(".t").value=o.text;
     d.querySelector("[data-a=icon]").innerHTML=svg(o.icon||theme.ic);
-    const im=d.querySelector("img");if(im)im.src=o.img;
+    const im=d.querySelector(".orow-bg");if(im)im.src=o.img;
     O.appendChild(d);
   });
 }
 const byId=e=>{const r=e.target.closest(".orow");return r&&w.opts.find(o=>o.id===r.dataset.id);};
 O.addEventListener("input",e=>{const o=byId(e);if(!o)return;if(e.target.classList.contains("t"))o.text=e.target.value;else if(e.target.type==="color")o.color=e.target.value;else return;refresh();soon();});
-O.addEventListener("change",e=>{if(e.target.type!=="file"||!e.target.files[0])return;const o=byId(e);shrink(e.target.files[0],96,"image/jpeg",u=>{o.img=u;commit();rows();refresh();});});
+O.addEventListener("change",e=>{if(e.target.type!=="file"||!e.target.files[0])return;const o=byId(e);shrink(e.target.files[0],220,"image/jpeg",u=>{o.img=u;o.color=null;commit();rows();refresh();});});
 O.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const o=byId(e),a=b.dataset.a;
   if(a==="del")w.opts=w.opts.filter(x=>x!==o);
   else if(a==="icon"){const i=ICN.indexOf(o.icon);o.icon=i+1<ICN.length?ICN[i+1]:null;}
@@ -484,13 +525,14 @@ function histUI(){
   if(!w.hist.length){u.innerHTML='<li><span>No spins yet</span></li>';return;}
   w.hist.forEach(h=>{const li=document.createElement("li"),s=document.createElement("span"),t=document.createElement("time");s.textContent=h.x;t.textContent=new Date(h.t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});li.append(s,t);u.appendChild(li);});
 }
-const MD={normal:"Every spin can pick any option.",norepeat:"Each option is picked once, then the wheel resets.",elim:"The picked option is removed until one is left."};
-function setCtl(){$("#mode").value=w.set.mode;$("#dur").value=w.set.dur;$("#tick").value=w.set.tick;$("#mdesc").textContent=MD[w.set.mode];$("#hap").innerHTML=svg("bolt")+(w.set.hap?"On":"Off");$("#hap").setAttribute("aria-pressed",w.set.hap);}
+const MD={normal:"Every spin can pick any option.",norepeat:"Each option is picked once, then the wheel resets.",elim:"The picked option is removed until one is left. The rest share the wheel in equal size."};
+const RD={1:"One spin gives one result.",3:"The wheel spins 3 times. The one that comes most often wins. If all 3 are different it says Again. The same one never comes 3 times."};
+function setCtl(){$("#rnd").value=RND();$("#rdesc").textContent=RD[RND()];$("#mode").value=w.set.mode;$("#dur").value=w.set.dur;$("#tick").value=w.set.tick;$("#mdesc").textContent=MD[w.set.mode];$("#hap").innerHTML=svg("bolt")+(w.set.hap?"On":"Off");$("#hap").setAttribute("aria-pressed",w.set.hap);}
 function refresh(){
   const n=active().length,tot=w.opts.length,can=canSpin();
   $("#cnt").textContent="("+tot+" of "+MAXN+")";$("#spin").disabled=spinning||!can;$("#add").disabled=tot>=MAXN;
   $("#warn").textContent=can?"":(w.set.mode==="elim"&&tot===1?"Only one is left. Add options or load a template.":"Add at least 2 options");
-  ready();save();draw();
+  subjUI();showRounds(RR,RC);ready();save();draw();
 }
 
 /* design: follows the Lofi Study Timer theme (light / dark) */
@@ -509,9 +551,9 @@ function applyTheme(swap){
   if(swap){const e=$("#wb");e.classList.remove("swap");void e.offsetWidth;e.classList.add("swap");rows();}
   save();draw();
 }
-function buildTabs(){const t=$("#tabs");t.innerHTML="";
+function buildTabs(){const t=$("#tabs");t.innerHTML="";t.hidden=CATS.length<=1;
   CATS.forEach(([c,ic])=>{const b=document.createElement("button");b.className="tab";b.innerHTML=svg(ic)+c;b.setAttribute("aria-pressed",c===cat);b.onclick=()=>{cat=c;buildTabs();buildThemes();};t.appendChild(b);});
-  $("#tcount").textContent="("+THEMES.length+" designs)";}
+  $("#tcount").textContent="("+THEMES.length+" study designs)";}
 function buildThemes(){const g=$("#themes");g.innerHTML="";
   THEMES.filter(x=>x.cat===cat).forEach(x=>{const b=document.createElement("button");b.className="th";b.dataset.n=x.name;b.setAttribute("aria-pressed",x===theme);
     b.innerHTML='<i style="background:conic-gradient('+x.col.concat(x.col[0]).join(",")+')">'+svg(x.ic)+'</i><span>'+x.name+'</span>';
@@ -521,7 +563,7 @@ function buildThemes(){const g=$("#themes");g.innerHTML="";
 function wsel(){const s=$("#wsel");s.innerHTML="";S.wheels.forEach(x=>{const o=document.createElement("option");o.value=x.id;o.textContent=x.name||"Untitled";if(x===w)o.selected=true;s.appendChild(o);});$("#wname").value=w.name;$("#wdel").disabled=S.wheels.length<2;}
 function load(id){
   clearTimeout(ct);commit();w=S.wheels.find(x=>x.id===id)||w;S.cur=w.id;theme=THEMES.find(t=>t.name===w.theme)||THEMES[0];cat=theme.cat;
-  hist=[];fut=[];sync();wsel();setCtl();buildTabs();buildThemes();histUI();rows();applyTheme();refresh();
+  LA=null;RR=[];RC=-1;hist=[];fut=[];sync();wsel();setCtl();buildTabs();buildThemes();histUI();rows();applyTheme();refresh();
 }
 
 /* buttons and inputs */
@@ -530,6 +572,7 @@ lab("#wnew","plus","New");lab("#wdel","trash","Delete");lab("#add","plus","Add o
 lab("#imp","plus","Add to wheel");lab("#csvl","upload","Upload CSV");lab("#cpy","copy","Copy list");lab("#logol","upload","Upload");lab("#rlogo","x","Remove");
 lab("#rpick","redo","Reset picked");lab("#rcol","drop","Reset colours");lab("#hclr","trash","Clear history");
 lab("#again","redo","Spin again");lab("#shr","share","Share");lab("#rem","trash","Remove option");lab("#close","x","Close");
+lab("#studynow","clock","Study this now");lab("#fromtt","book","Load from Timetable");
 $("#undo").innerHTML=svg("undo");$("#redo").innerHTML=svg("redo");$("#logo").innerHTML=svg("wheel");
 $("#tpls").innerHTML="";Object.keys(TPL).forEach(k=>{const b=document.createElement("button");b.className="tab";b.textContent=k;b.onclick=()=>{w.opts=TPL[k].map(mk);commit();rows();refresh();toast(k+" loaded. Tap undo to go back.");};$("#tpls").appendChild(b);});
 $("#undo").onclick=()=>jump(hist,fut);$("#redo").onclick=()=>jump(fut,hist);
@@ -544,7 +587,8 @@ $("#wname").oninput=e=>{w.name=e.target.value;const o=$("#wsel").selectedOptions
 $("#wnew").onclick=()=>{if(S.wheels.length>=12){toast("You can keep up to 12 wheels");return;}const x=mkW("Wheel "+(S.wheels.length+1),["Option 1","Option 2"],w.theme);S.wheels.push(x);load(x.id);$("#wname").focus();};
 let dc=0;$("#wdel").onclick=()=>{if(S.wheels.length<2)return;if(!dc){dc=1;$("#wdel").innerHTML=svg("trash")+"Tap again";setTimeout(()=>{dc=0;lab("#wdel","trash","Delete");},3000);return;}
   dc=0;lab("#wdel","trash","Delete");const i=S.wheels.indexOf(w);S.wheels.splice(i,1);load(S.wheels[Math.max(0,i-1)].id);};
-$("#mode").onchange=e=>{w.set.mode=e.target.value;setCtl();refresh();};
+$("#mode").onchange=e=>{w.set.mode=e.target.value;setCtl();rows();refresh();};
+$("#rnd").onchange=e=>{w.set.rnd=+e.target.value;RR=[];RC=-1;setCtl();refresh();};
 $("#dur").onchange=e=>{w.set.dur=+e.target.value;save();};
 $("#tick").onchange=e=>{w.set.tick=e.target.value;save();tick();};
 $("#hap").onclick=()=>{w.set.hap=!w.set.hap;setCtl();save();if(w.set.hap&&navigator.vibrate)navigator.vibrate(30);};
@@ -554,10 +598,46 @@ $("#rpick").onclick=()=>{w.opts.forEach(o=>o.used=false);sync();rows();refresh()
 $("#rcol").onclick=()=>{w.opts.forEach(o=>o.color=null);commit();rows();refresh();};
 $("#hclr").onclick=()=>{w.hist=[];histUI();save();};
 $("#spin").onclick=spin;
-$("#again").onclick=()=>{closePop();spin();};$("#close").onclick=closePop;$("#shr").onclick=share;
+$("#again").onclick=()=>{const d=LA?560:0;closePop();setTimeout(spin,d);};$("#close").onclick=closePop;$("#shr").onclick=share;
+$("#studynow").onclick=()=>{if(!lastWin||!lastWin.text)return;const s=lastWin.text.trim();closePop();try{if(parent!==window)parent.postMessage({lofiWheelStudy:s},"*");else location.href="index.html";}catch(e){}};
+let ttSubjs=[];
+function getTtSubjs(){if(ttSubjs.length)return ttSubjs;try{const raw=JSON.parse(localStorage.getItem("tt")||"[]");if(Array.isArray(raw))return[...new Set(raw.map(x=>x&&x.s).filter(Boolean))];}catch(e){}return[];}
+$("#fromtt").onclick=()=>{const list=getTtSubjs();if(!list.length){toast("No subjects in your Timetable yet");return;}w.opts=list.slice(0,MAXN).map(mk);commit();rows();refresh();toast("Loaded "+w.opts.length+" subjects from Timetable");};
 $("#rem").onclick=()=>{w.opts=w.opts.filter(o=>o!==lastWin);commit();closePop();rows();refresh();};
 pop.addEventListener("click",e=>{if(e.target===pop)closePop();});
 addEventListener("keydown",e=>{if(e.key==="Escape")closePop();});
+
+/* subjects: ready-made and my own */
+const PRE=["Maths","Physics","Chemistry","Biology","English","Accounts","Hindi","Computer Science","Economics","Business Studies","History","Geography","Political Science","Physical Education","Revision","Mock Test","Doubt Solving","Break time","Short Break","Lunch"];
+let sImg=null;
+const onW=t=>w.opts.find(o=>(o.text||"").trim().toLowerCase()===t.toLowerCase());
+function togSubj(t,im){
+  const ex=onW(t);
+  if(ex)w.opts=w.opts.filter(x=>x!==ex);
+  else{if(!addOpt(t))return;if(im)w.opts[w.opts.length-1].img=im;}
+  commit();rows();refresh();
+}
+function subjUI(){
+  const a=$("#subj"),b=$("#mysub");a.innerHTML="";b.innerHTML="";
+  const mkc=(t,im)=>{const x=document.createElement("button");x.className="tab";x.textContent=t;x.setAttribute("aria-pressed",!!onW(t));x.onclick=()=>togSubj(t,im);return x;};
+  PRE.forEach(t=>a.appendChild(mkc(t)));
+  if(!S.lib.length){const p=document.createElement("span");p.className="hint";p.style.margin="0";p.textContent="Add your own subjects below. They are saved here for next time.";b.appendChild(p);}
+  S.lib.forEach(l=>{const s=document.createElement("span");s.className="chw";s.appendChild(mkc(l.text,l.img));
+    const x=document.createElement("button");x.className="sm";x.setAttribute("aria-label","Delete "+l.text);x.title="Delete from my subjects";x.innerHTML=svg("x");
+    x.onclick=()=>{S.lib=S.lib.filter(y=>y!==l);save();subjUI();};s.appendChild(x);b.appendChild(s);});
+}
+$("#simgv").innerHTML=svg("image");
+$("#simg").onchange=e=>{const f=e.target.files[0];e.target.value="";if(f)shrink(f,220,"image/jpeg",u=>{sImg=u;$("#simgv").innerHTML='<img alt="" src="'+u+'">';});};
+function addSubj(){
+  const i=$("#sname"),t=i.value.trim().slice(0,40);
+  if(!t){toast("Type a subject name");return;}
+  if(S.lib.some(l=>l.text.toLowerCase()===t.toLowerCase())){toast("That subject is already saved");return;}
+  S.lib.push({id:uid(),text:t,img:sImg});save();
+  if(!onW(t))togSubj(t,sImg);else subjUI();
+  i.value="";sImg=null;$("#simgv").innerHTML=svg("image");
+}
+$("#sadd").onclick=addSubj;
+$("#sname").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addSubj();}});
 
 /* tap or flick the wheel */
 cv.addEventListener("pointerdown",e=>{if(spinning)return;const b=cv.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
@@ -565,14 +645,14 @@ cv.addEventListener("pointerdown",e=>{if(spinning)return;const b=cv.getBoundingC
 cv.addEventListener("pointermove",e=>{if(!drag)return;const a=Math.atan2(e.clientY-drag.cy,e.clientX-drag.cx);let d=a-drag.a;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;
   const now=performance.now(),dt=Math.max(now-drag.lt,1);rot+=d;drag.v=.5*drag.v+.5*(d/dt);drag.a=a;drag.lt=now;drag.m=Math.max(drag.m,Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0));draw();});
 cv.addEventListener("pointerup",()=>{if(!drag)return;const v=performance.now()-drag.lt<90?drag.v:0,m=drag.m;drag=null;
-  if(m<8)spin();else if(Math.abs(v)>.004&&canSpin())flick(v);});
+  if(m<8)spin();else if(Math.abs(v)>.004&&canSpin()){if(RND()===3&&active().length>1)spin();else flick(v);}});
 cv.addEventListener("pointercancel",()=>{drag=null;});
 (function idle(){if(!reduce&&!spinning&&!drag&&pop.hidden&&!document.hidden){rot+=.0022;draw();}requestAnimationFrame(idle);})();
 addEventListener("resize",draw);
 setDark(cfgDark(),true);
 wsel();setCtl();buildTabs();buildThemes();histUI();rows();applyTheme();refresh();
 /* stay in step with the app: the parent page sends its theme, and the saved setting / system theme are watched too */
-addEventListener("message",e=>{if(e.source!==parent||!e.data||!e.data.lofiTheme)return;setDark(e.data.lofiTheme.dark);});
+addEventListener("message",e=>{if(e.source!==parent||!e.data)return;if(e.data.lofiTheme)setDark(e.data.lofiTheme.dark);if(Array.isArray(e.data.lofiTimetableSubjects))ttSubjs=e.data.lofiTimetableSubjects;});
 addEventListener("storage",e=>{if(e.key==="lofi_cfg"||e.key===null)setDark(cfgDark());});
 try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>setDark(cfgDark()));}catch(e){}
 try{if(parent!==window)parent.postMessage({lofiWheelReady:1},"*");}catch(e){}

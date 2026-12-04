@@ -12,21 +12,22 @@ let au = null, manual = false, promptedFor = '';
 function parent() { return BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows().find((w) => w.isVisible()) || undefined; }
 // Every message here is the operating system's own dialog.
 function box(opts) { opts = Object.assign({ title: 'Lofi Study Timer', noLink: true }, opts); const p = parent(); return p ? dialog.showMessageBox(p, opts) : dialog.showMessageBox(opts); }
+function whatsNew(info) {
+  let raw = info && info.releaseNotes;
+  if (Array.isArray(raw)) raw = raw.map((x) => (x && x.note) || '').join('\n');
+  const lines = String(raw || '').replace(/<[^>]+>/g, ' ').split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 3);
+  if (!lines.length) return "What's new:\n• Tiny sticker mini timer & mood reactions\n• Timetable reminders & Wheel-to-timer\n• Taskbar quick actions & offline fixes";
+  return "What's new:\n" + lines.map((l) => (l.startsWith('•') || l.startsWith('-') ? l : '• ' + l)).join('\n');
+}
 
 function load() {
   if (au) return au;
   try { au = require('electron-updater').autoUpdater; } catch (e) { return null; }
-  au.autoDownload = !isMac;
-  au.autoInstallOnAppQuit = !isMac;
+  au.autoDownload = true;
+  au.autoInstallOnAppQuit = true;
   au.on('update-available', (info) => {
-    if (isMac) {
-      if (!manual && promptedFor === info.version) return;
-      promptedFor = info.version;
-      box({ type: 'info', buttons: ['Download', 'Later'], defaultId: 0, cancelId: 1, message: 'Lofi Study Timer ' + info.version + ' is available',
-        detail: 'You have ' + app.getVersion() + '. Download the new version and drag it over the old one.' })
-        .then((r) => { if (r.response === 0) shell.openExternal(RELEASE_DL + 'LofiStudy-Mac.dmg'); });
-    } else if (manual) {
-      box({ type: 'info', message: 'Downloading version ' + info.version, detail: 'You can keep studying. You will be asked to restart when it is ready.' });
+    if (manual) {
+      box({ type: 'info', message: 'Downloading version ' + info.version, detail: 'You can keep studying. You will be asked to restart when it is ready.\n\n' + whatsNew(info) });
     }
   });
   au.on('update-not-available', () => {
@@ -35,12 +36,17 @@ function load() {
   });
   au.on('update-downloaded', (info) => {
     box({ type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: 'Version ' + info.version + ' is ready',
-      detail: (isWin ? 'Restart to finish updating. Windows will show its own setup window. If you pick Later, it installs the next time you quit.' : 'Restart to finish updating. If you pick Later, it installs the next time you quit.') })
+      detail: (isWin ? 'Restart to finish updating. Windows will show its own setup window. If you pick Later, it installs the next time you quit.' : 'Restart to finish updating. If you pick Later, it installs the next time you quit.') + '\n\n' + whatsNew(info) })
       // Windows: not silent, so the standard Windows setup window is shown while it updates.
       .then((r) => { if (r.response === 0) au.quitAndInstall(false, true); });
   });
   au.on('error', (err) => {
-    if (manual) box({ type: 'warning', message: 'Could not check for updates', detail: String((err && err.message) || err).slice(0, 300) });
+    const msg = String((err && err.message) || err);
+    if (isMac && /code signature|signing|zip/i.test(msg)) {
+      box({ type: 'info', buttons: ['Download', 'Later'], defaultId: 0, cancelId: 1, message: 'A new Mac version is available',
+        detail: 'Download LofiStudy-Mac.dmg and drag it over the old app in Applications.' })
+        .then((r) => { if (r.response === 0) shell.openExternal(RELEASE_DL + 'LofiStudy-Mac.dmg'); });
+    } else if (manual) box({ type: 'warning', message: 'Could not check for updates', detail: msg.slice(0, 300) });
     manual = false;
   });
   return au;

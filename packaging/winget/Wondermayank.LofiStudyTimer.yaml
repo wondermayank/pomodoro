@@ -1,0 +1,14 @@
+PackageIdentifier: Wondermayank.LofiStudyTimer
+PackageVersion: 1.0.0
+PackageName: Lofi Study Timer
+Publisher: Wondermayank
+PublisherUrl: https://wondermayank.in
+PackageUrl: https://pomodoro.wondermayank.in
+License: MIT
+ShortDescription: Cozy lofi Pomodoro study timer with Tiny sticker mini timer, timetable, and focus stats.
+Installers:
+  - Architecture: x64
+    InstallerType: nullsoft
+    InstallerUrl: https://github.com/wondermayank/pomodoro/releases/download/desktop/LofiStudy-Windows.exe
+ManifestType: singleton
+ManifestVersion: 1.6.0

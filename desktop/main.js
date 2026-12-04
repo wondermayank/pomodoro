@@ -8,15 +8,18 @@ const LIVE = 'https://pomodoro.wondermayank.in';
 const ICON = path.join(__dirname, 'app', 'icon.png');
 const isMac = process.platform === 'darwin', isWin = process.platform === 'win32', isLinux = process.platform === 'linux';
 
-// Ubuntu 24+ blocks Chromium's sandbox inside AppImages; this app only loads its own site.
-if (isLinux) app.commandLine.appendSwitch('no-sandbox');
+// Ubuntu 24+ blocks Chromium's sandbox inside AppImages; Wayland hint improves Linux rendering.
+if (isLinux) {
+  app.commandLine.appendSwitch('no-sandbox');
+  app.commandLine.appendSwitch('ozone-platform-hint', 'auto');
+}
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
 if (isWin) app.setAppUserModelId('com.thunderstudy.lofistudy.desktop');
 
 /* ---------- desktop-only settings (kept in a small file next to the app data) ---------- */
 const PREFS_FILE = path.join(app.getPath('userData'), 'desktop-prefs.json');
-const DEFAULTS = { login: false, loginHidden: false, idle: false, idleMin: 5, strictMode: 'warn', mini: false, miniPos: null, miniTop: true, lastVersion: '' };
+const DEFAULTS = { login: false, loginHidden: false, idle: false, idleMin: 5, strictMode: 'warn', mini: false, miniPos: null, miniTop: true, miniSticker: 'auto', lastVersion: '' };
 let prefs = { ...DEFAULTS };
 try { prefs = { ...DEFAULTS, ...JSON.parse(fs.readFileSync(PREFS_FILE, 'utf8')) }; } catch (e) {}
 const savePrefs = () => { try { fs.writeFileSync(PREFS_FILE, JSON.stringify(prefs)); } catch (e) {} };
@@ -51,7 +54,7 @@ const startHidden = process.argv.includes('--hidden') ||
   (isMac && prefs.login && prefs.loginHidden && app.getLoginItemSettings().wasOpenedAtLogin);
 
 /* ---------- timer state, as last reported by the page ---------- */
-let S = { ph: 'idle', run: false, rem: 0, dur: 1, endAt: 0, round: 1, rounds: 4, strict: false, label: '', sub: '' };
+let S = { ph: 'idle', run: false, rem: 0, dur: 1, endAt: 0, round: 1, rounds: 4, strict: false, label: '', sub: '', mood: '', bubble: '' };
 const active = () => S.ph !== 'idle' && S.ph !== 'done';
 const remaining = () => (S.run && S.endAt ? Math.max(0, Math.ceil((S.endAt - Date.now()) / 1000)) : S.rem);
 const fmt = (s) => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
@@ -163,28 +166,62 @@ function applyStrict() {
 function buildMenu() {
   const act = active();
   return Menu.buildFromTemplate([
+    { label: act ? (S.label || 'Studying') + ' · ' + fmt(remaining()) : 'Ready to study', enabled: false },
+    { type: 'separator' },
     { label: act ? (S.run ? 'Pause' : 'Resume') : 'Start studying', click: () => command('toggle') },
     { label: 'Skip to next phase', enabled: act, click: () => command('skip') },
     { type: 'separator' },
     { label: 'Show Lofi Study Timer', click: showMain },
-    { label: 'Mini timer', type: 'checkbox', checked: alive(mini), click: toggleMini },
+    { label: 'Mini timer (over-screen)', type: 'checkbox', checked: alive(mini), click: toggleMini },
     { label: 'Check for updates…', click: () => updater.check(true) },
     { type: 'separator' },
     { label: 'Quit', click: () => { quitting = true; app.quit(); } }
   ]);
 }
 
+function makeDotIcon(hex) {
+  const sz = 16, buf = Buffer.alloc(sz * sz * 4);
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  for (let y = 0; y < sz; y++) for (let x = 0; x < sz; x++) {
+    const dx = x - 7.5, dy = y - 7.5, d = Math.hypot(dx, dy);
+    if (d <= 6.5) {
+      const i = (y * sz + x) * 4;
+      buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; buf[i + 3] = d > 5.5 ? 160 : 255;
+    }
+  }
+  return nativeImage.createFromBuffer(buf, { width: sz, height: sz });
+}
+
+let baseTrayImg = null, lastThumbarKey = '';
 function createTray() {
   try {
-    let img = nativeImage.createFromPath(ICON);
+    const tplPath = path.join(__dirname, 'build', 'iconTemplate.png');
+    let img = nativeImage.createFromPath(isMac && fs.existsSync(tplPath) ? tplPath : ICON);
     if (img.isEmpty()) return;
     const size = isMac ? 18 : isWin ? 16 : 22;
     img = img.resize({ width: size, height: size });
+    if (isMac) img.setTemplateImage(true);
+    baseTrayImg = img;
     tray = new Tray(img);
     tray.setToolTip('Lofi Study Timer');
     tray.setContextMenu(buildMenu());
     if (!isMac) tray.on('click', () => (alive(win) && win.isVisible() && win.isFocused() ? win.hide() : showMain()));
   } catch (e) { tray = null; }
+}
+
+function updateThumbar(act) {
+  if (!isWin || !alive(win)) return;
+  const key = [!!act, !!S.run].join('|');
+  if (key === lastThumbarKey) return;
+  lastThumbarKey = key;
+  try {
+    const ic = baseTrayImg || nativeImage.createFromPath(ICON).resize({ width: 16, height: 16 });
+    win.setThumbarButtons([
+      { tooltip: act ? (S.run ? 'Pause' : 'Resume') : 'Start studying', icon: makeDotIcon(S.run ? '#f59e0b' : '#4a6cf7'), click: () => command('toggle') },
+      { tooltip: 'Skip phase', icon: makeDotIcon('#10b981'), flags: act ? [] : ['disabled'], click: () => command('skip') },
+      { tooltip: 'Mini timer', icon: ic, click: toggleMini }
+    ]);
+  } catch (e) {}
 }
 
 function refresh() {
@@ -193,16 +230,22 @@ function refresh() {
   if (tray) {
     tray.setToolTip(act ? (S.label || 'Lofi Study Timer') + ' · ' + txt + (S.run ? '' : ' (paused)') : 'Lofi Study Timer');
     if (isMac) tray.setTitle(act ? ' ' + txt : '');
+    else if (isWin && baseTrayImg) tray.setImage(act ? makeDotIcon(S.run ? (S.ph === 'study' ? '#4a6cf7' : '#10b981') : '#f59e0b') : baseTrayImg);
     const key = [S.run, act, alive(mini)].join();
     if (key !== lastMenuKey) { lastMenuKey = key; tray.setContextMenu(buildMenu()); }
   }
-  if (alive(win)) { // Windows/Linux taskbar progress bar
-    if (!act) win.setProgressBar(-1);
-    else if (isWin) win.setProgressBar(progress, { mode: S.run ? 'normal' : 'paused' });
-    else win.setProgressBar(progress);
+  if (alive(win)) { // Windows/Linux taskbar progress bar & overlay badge
+    if (!act) { win.setProgressBar(-1); if (isWin) win.setOverlayIcon(null, ''); }
+    else if (isWin) {
+      win.setProgressBar(progress, { mode: S.run ? 'normal' : 'paused' });
+      win.setOverlayIcon(makeDotIcon(S.run ? '#4a6cf7' : '#f59e0b'), txt);
+    } else win.setProgressBar(progress);
+    updateThumbar(act);
   }
   if (isMac && app.dock) app.dock.setBadge(act ? Math.ceil(rem / 60) + 'm' : ''); // minutes left on the dock icon
-  if (alive(mini)) mini.webContents.send('mini:state', { txt, label: S.label || 'Studying', run: S.run, active: act, progress, mood: moodNow() });
+  const effMood = prefs.miniSticker && prefs.miniSticker !== 'auto' ? prefs.miniSticker : (S.mood || moodNow());
+  if (alive(mini)) mini.webContents.send('mini:state', { txt, label: S.label || 'Studying', run: S.run, active: act, progress, mood: effMood, bubble: S.bubble || '' });
+  if (isWin) updateJumpList(act);
   applyStrict();
   // keep a 1-second clock while running, independent of the page
   if (S.run && !tickTimer) tickTimer = setInterval(refresh, 1000);
@@ -244,16 +287,71 @@ function moodNow() {
   return 'smile';
 }
 
-// The three-line button: all options in the system's own menu.
+function listStickers() {
+  try {
+    return fs.readdirSync(path.join(__dirname, 'mini'))
+      .filter((f) => /^tiny-[a-z0-9_-]+\.webp$/i.test(f))
+      .map((f) => f.replace(/^tiny-|\.webp$/gi, ''))
+      .sort();
+  } catch (e) { return ['wave', 'smile', 'type', 'sleep', 'cheer', 'blush', 'flirty', 'angry', 'cry', 'excited', 'hello', 'idea', 'zzz']; }
+}
+
+let lastJumpKey = '';
+function updateJumpList(act) {
+  const key = [!!act, !!S.run, alive(mini)].join('|');
+  if (key === lastJumpKey) return;
+  lastJumpKey = key;
+  try {
+    app.setUserTasks([
+      {
+        program: process.execPath,
+        arguments: '--jump-start',
+        iconPath: process.execPath,
+        iconIndex: 0,
+        title: act && !S.run ? 'Resume studying' : 'Start studying',
+        description: 'Start or resume the study timer'
+      },
+      {
+        program: process.execPath,
+        arguments: '--jump-pause',
+        iconPath: process.execPath,
+        iconIndex: 0,
+        title: 'Pause timer',
+        description: 'Pause the running study timer'
+      },
+      {
+        program: process.execPath,
+        arguments: '--jump-mini',
+        iconPath: process.execPath,
+        iconIndex: 0,
+        title: alive(mini) ? 'Hide Mini timer' : 'Mini timer',
+        description: 'Toggle the floating Tiny sticker mini timer'
+      }
+    ]);
+  } catch (e) {}
+}
+
+// The three-line button: all options in the system's own menu, including all Tiny stickers.
 function miniMenu() {
   if (!alive(mini)) return;
-  const act = active();
+  const act = active(), curSt = prefs.miniSticker || 'auto';
+  const stickerItems = [
+    { label: 'Auto (by mood)', type: 'radio', checked: curSt === 'auto', click: () => { prefs.miniSticker = 'auto'; savePrefs(); refresh(); } },
+    { type: 'separator' },
+    ...listStickers().map((n) => ({
+      label: n.charAt(0).toUpperCase() + n.slice(1),
+      type: 'radio',
+      checked: curSt === n,
+      click: () => { prefs.miniSticker = n; savePrefs(); refresh(); }
+    }))
+  ];
   Menu.buildFromTemplate([
     { label: act ? (S.run ? 'Pause' : 'Resume') : 'Start studying', click: () => command('toggle') },
     { label: 'Skip to next phase', enabled: act, click: () => command('skip') },
     { type: 'separator' },
-    { label: 'Open Lofi Study Timer', click: showMain },
+    { label: 'Tiny sticker', submenu: stickerItems },
     { label: 'Keep on top', type: 'checkbox', checked: prefs.miniTop !== false, click: (i) => { prefs.miniTop = i.checked; savePrefs(); if (alive(mini)) mini.setAlwaysOnTop(i.checked, 'floating'); } },
+    { label: 'Open Lofi Study Timer', click: showMain },
     { type: 'separator' },
     { label: 'Close mini timer', click: () => { if (alive(mini)) toggleMini(); } }
   ]).popup({ window: mini });
@@ -282,7 +380,8 @@ ipcMain.on('timer:update', (e, s) => {
   const n = (v, d = 0) => (Number.isFinite(v) ? v : d);
   S = {
     ph: String(s.ph || 'idle').slice(0, 12), run: !!s.run, rem: Math.max(0, n(s.rem)), dur: Math.max(1, n(s.dur, 1)), endAt: n(s.endAt),
-    round: n(s.round, 1), rounds: n(s.rounds, 1), strict: !!s.strict, label: String(s.label || '').slice(0, 60), sub: String(s.sub || '').slice(0, 60)
+    round: n(s.round, 1), rounds: n(s.rounds, 1), strict: !!s.strict, label: String(s.label || '').slice(0, 60), sub: String(s.sub || '').slice(0, 60),
+    mood: String(s.mood || '').slice(0, 20), bubble: String(s.bubble || '').slice(0, 80)
   };
   refresh();
 });
@@ -290,8 +389,12 @@ ipcMain.on('timer:update', (e, s) => {
 ipcMain.on('timer:notify', (e, m) => {
   if (!trusted(e) || !m || typeof m !== 'object') return;
   if (Notification.isSupported()) {
-    const n = new Notification({ title: String(m.title || 'Lofi Study Timer').slice(0, 80), body: String(m.body || '').slice(0, 200), icon: ICON, silent: true });
-    n.on('click', showMain); n.show();
+    const opts = { title: String(m.title || 'Lofi Study Timer').slice(0, 80), body: String(m.body || '').slice(0, 200), icon: ICON, silent: true };
+    if (isMac) opts.actions = [{ type: 'button', text: 'Start Next Round' }, { type: 'button', text: 'Skip' }];
+    const n = new Notification(opts);
+    n.on('click', showMain);
+    if (isMac) n.on('action', (_ev, idx) => { if (idx === 0) command('toggle'); else if (idx === 1) command('skip'); });
+    n.show();
   }
   bringToFront();
 });
@@ -335,6 +438,7 @@ app.whenReady().then(async () => {
   await freshAfterUpdate();
   create(startHidden);
   createTray();
+  if (isWin) updateJumpList(active());
   if (prefs.mini) createMini();
   if (prefs.login) applyLogin(); // refresh the stored path after an update or move
 
@@ -353,7 +457,14 @@ app.whenReady().then(async () => {
   updater.start();
   app.on('activate', () => showMain());
 });
-app.on('second-instance', () => showMain());
+function handleJumpArgs(argv) {
+  if (!Array.isArray(argv)) return false;
+  if (argv.includes('--jump-start')) { if (!S.run) command('toggle'); else showMain(); return true; }
+  if (argv.includes('--jump-pause')) { if (S.run) command('toggle'); return true; }
+  if (argv.includes('--jump-mini')) { toggleMini(); return true; }
+  return false;
+}
+app.on('second-instance', (_e, argv) => { if (!handleJumpArgs(argv)) showMain(); });
 app.on('before-quit', () => { quitting = true; });
 app.on('will-quit', () => globalShortcut.unregisterAll());
 // The window can be hidden in the tray, so closing it must not end the app by itself (see 'closed' above).

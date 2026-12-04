@@ -27,6 +27,8 @@
     },
     "mac": {
       "category": "public.app-category.education",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
       "target": [
         {
           "target": "dmg",
@@ -57,11 +59,14 @@
       "shortcutName": "Lofi Study Timer",
       "runAfterFinish": true,
       "deleteAppDataOnUninstall": false,
-      "uninstallDisplayName": "Lofi Study Timer"
+      "uninstallDisplayName": "Lofi Study Timer",
+      "license": "build/license.txt"
     },
     "linux": {
       "target": [
-        "AppImage"
+        "AppImage",
+        "deb",
+        "rpm"
       ],
       "category": "Education",
       "artifactName": "LofiStudy-Linux.${ext}"

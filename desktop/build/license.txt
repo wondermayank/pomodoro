@@ -1,0 +1,8 @@
+Lofi Study Timer
+By wondermayank.in
+
+This software is provided free of charge for personal and educational use.
+No account, no ads, and no telemetry. All study data stays on your device.
+
+Terms & Conditions: https://pomodoro.wondermayank.in/terms.html
+Privacy Policy: https://pomodoro.wondermayank.in/privacy.html

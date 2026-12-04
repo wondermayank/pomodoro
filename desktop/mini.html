@@ -42,12 +42,12 @@
   <img class="tiny" id="tn" src="mini/tiny-wave.webp" alt="Tiny">
 <script>
   const $ = (i) => document.getElementById(i);
-  const MOODS = ['wave', 'smile', 'type', 'sleep', 'cheer', 'blush', 'flirty', 'angry', 'cry'];
+  const MOODS = ['wave', 'smile', 'type', 'sleep', 'cheer', 'blush', 'flirty', 'angry', 'cry', 'excited', 'hello', 'idea', 'zzz'];
   let cur = 'wave';
   $('mn').onclick = () => window.lofiMini && window.lofiMini.send('menu');
   window.lofiMini && window.lofiMini.onState((s) => {
     $('t').textContent = s.txt;
-    $('lb').textContent = s.active ? (s.label + (s.run ? '' : ' · paused')) : 'Lofi Study Timer';
+    $('lb').textContent = s.bubble || (s.active ? (s.label + (s.run ? '' : ' · paused')) : 'Lofi Study Timer');
     $('p').style.width = Math.round((s.progress || 0) * 100) + '%';
     if (s.mood && s.mood !== cur && MOODS.includes(s.mood)) { cur = s.mood; $('tn').src = 'mini/tiny-' + cur + '.webp'; }
     document.title = s.txt + ' · Lofi mini timer';

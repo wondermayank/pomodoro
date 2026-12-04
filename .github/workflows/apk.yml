@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
-      - run: mkdir www && cp -r index.html offline.html terms.html privacy.html wheel.html manifest.json icon.png icon-192.png og.png videos music www/
+      - run: mkdir www && cp -r index.html offline.html terms.html privacy.html wheel.html manifest.json icon.png icon-192.png og.png videos music sticker www/
       - run: npx cap add android && npx cap sync android
       - name: Android setup (permissions, background service, app icon)
         run: |
@@ -22,8 +22,8 @@ jobs:
           cp -r android-widget/res/. android/app/src/main/res/
           python3 - <<'PY'
           p='android/app/src/main/AndroidManifest.xml';s=open(p).read()
-          perms=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%x for x in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','WAKE_LOCK','FOREGROUND_SERVICE','FOREGROUND_SERVICE_SPECIAL_USE'])
-          svc='        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="study timer"/></service>\n'
+          perms=''.join('    <uses-permission android:name="android.permission.%s"/>\n'%x for x in ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','WAKE_LOCK','FOREGROUND_SERVICE','FOREGROUND_SERVICE_SPECIAL_USE','SYSTEM_ALERT_WINDOW'])
+          svc='        <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="study timer"/></service>\n        <service android:name=".FloatingTimerService" android:exported="false"/>\n'
           wg='        <receiver android:name=".TimerWidget" android:exported="true"><intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter><meta-data android:name="android.appwidget.provider" android:resource="@xml/timer_widget_info"/></receiver>\n'
           s=s.replace('<application',perms+'    <application',1).replace('</application>',svc+wg+'    </application>',1)
           open(p,'w').write(s)
