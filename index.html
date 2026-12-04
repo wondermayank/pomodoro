@@ -205,6 +205,12 @@ pre.dl-chk{margin:10px 0 0;padding:12px;border-radius:14px;box-shadow:var(--in);
 .term-top small{flex:1;font-weight:700;opacity:.85;font-size:12px}
 .term-tabs{display:flex;gap:4px}.term-tabs button{padding:4px 10px;font-size:11px;border-radius:10px;box-shadow:none;background:transparent}.term-tabs button.on{background:var(--ac);color:#fff}
 .term-body{padding:12px;display:grid;gap:10px;background:color-mix(in srgb,var(--tx) 3%,var(--bg))}
+.term-hero{display:flex;align-items:center;gap:10px}
+.term-hero img{width:42px;height:42px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.18))}
+.term-hero div{flex:1;min-width:0}
+.term-hero b{display:block;font-size:12px}.term-hero small{display:block;font-size:11px;opacity:.75}
+.term-prog{height:6px;border-radius:6px;background:var(--trk);overflow:hidden;margin-top:5px}.term-prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--ac),color-mix(in srgb,var(--ac) 65%,#fff));border-radius:6px;transition:width 1.2s ease-out}
+.term-box.copied .term-prog i{width:100%}
 .term-body code{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
 .term-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .term-foot span{font-size:11px;opacity:.75}
@@ -831,13 +837,13 @@ function draw(){
   const c=p.cmds[shellIdx];
   h+='<div class="term-box"><div class="term-top"><span class="term-dots"><i></i><i></i><i></i></span><small>'+esc(c.cl)+'</small>'
    +(p.cmds.length>1?'<div class="term-tabs" id="shsel">'+p.cmds.map((x,i)=>'<button data-i="'+i+'" class="'+(i===shellIdx?'on':'')+'">'+esc(x.label)+'</button>').join('')+'</div>':'')
-   +'</div><div class="term-body"><code>'+esc(c.code)+'</code><div class="term-foot"><span>Detects existing install &amp; checks for updates</span><button id="cpy">Copy command</button></div></div></div>';
+   +'</div><div class="term-body"><div class="term-hero"><img src="sticker/tiny-type.webp" alt="Tiny"><div><b>Ready to install or update</b><small>Checks if already installed, then downloads with progress bar</small><div class="term-prog"><i></i></div></div></div><code>'+esc(c.code)+'</code><div class="term-foot"><span>Detects existing install &amp; checks for updates</span><button id="cpy">Copy command</button></div></div></div>';
  }
  if(p.steps)h+='<ol class="istep">'+p.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
  if(p.note)h+='<p class="inote">'+esc(p.note)+'</p>';
  body.innerHTML=h;
  const c=p.cmds&&p.cmds[shellIdx];
- const a=document.getElementById('cpy');if(a&&c)a.onclick=()=>copy(c.code,a);
+ const a=document.getElementById('cpy');if(a&&c)a.onclick=()=>{const tbx=a.closest('.term-box');if(tbx){tbx.classList.add('copied');const im=tbx.querySelector('.term-hero img'),b=tbx.querySelector('.term-hero b');if(im)im.src='sticker/tiny-cheer.webp';if(b)b.textContent='Copied! Paste in terminal to run';setTimeout(()=>{tbx.classList.remove('copied');if(im)im.src='sticker/tiny-type.webp';if(b)b.textContent='Ready to install or update'},1800)}copy(c.code,a)};
  const sh=document.getElementById('shsel');if(sh)sh.onclick=e=>{const b=e.target.closest('button');if(b){shellIdx=+b.dataset.i;draw()}};
  const b=document.getElementById('pwa');if(b)b.onclick=async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice}catch(e){}dp=null;draw()};
 }
