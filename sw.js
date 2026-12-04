@@ -1,4 +1,4 @@
-const C='lofi-v11',F=['./','index.html','offline.html','download.html','terms.html','privacy.html','wheel.html','manifest.json','icon.png','icon-192.png'],
+const C='lofi-v12',F=['./','index.html','offline.html','download.html','terms.html','privacy.html','wheel.html','manifest.json','icon.png','icon-192.png'],
 M=[...['paper','book','laptopbooks','laptop','ready','break','rest','nap'].flatMap(n=>['videos/'+n+'.mp4','videos/'+n+'.jpg']),
  ...['angry','blush','cheer','cry','excited','flirty','hello','idea','sleep','smile','type','wave','zzz'].map(n=>'sticker/tiny-'+n+'.webp')];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all([c.addAll(F),...M.map(u=>c.add(u).catch(()=>{}))])))});

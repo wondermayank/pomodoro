@@ -561,7 +561,7 @@ function draw(){
 const g_is_today=d=>dkey(d)===dkey(new Date());
 $('tdays').onclick=e=>{const b=e.target.closest('button');if(b){tdv=+b.dataset.g;draw()}};
 $('tad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;adays.has(g)?adays.delete(g):adays.add(g);draw()};
-function wheelLoad(){const f=$('wf');if(!f.getAttribute('src')){const v=(navigator.userAgent.match(/LofiStudyDesktop\/([\d.]+)/)||[])[1];f.src='wheel.html?embed=1'+(v?'&v='+v:'')}}
+function wheelLoad(){const f=$('wf');if(!f.getAttribute('src')){const v=(navigator.userAgent.match(/LofiStudyDesktop\/([\d.]+)/)||[])[1]||'12';f.src='wheel.html?embed=1&v='+v}}
 let dlInited=false;
 function dlLoad(){
  if(dlInited)return;dlInited=true;
