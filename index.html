@@ -646,7 +646,7 @@ setInterval(checkTtRem,20000);setTimeout(checkTtRem,2500);
 addEventListener('message',e=>{const wf=$('wf');if(!wf||e.source!==wf.contentWindow||!e.data)return;
  if(e.data.lofiWheelStudy){const s=String(e.data.lofiWheelStudy).trim().slice(0,24);if(s)guard(()=>{subj=s;reset();start()})}
  if(e.data.lofiWheelReady){wheelTheme();try{wf.contentWindow.postMessage({lofiTimetableSubjects:[...new Set(tt.map(x=>x.s).filter(Boolean))]},'*')}catch(err){}}});
-const qtab=new URLSearchParams(location.search).get('tab');
+const qtab=new URLSearchParams(location.search).get('tab')||(/\/download\/?$/i.test(location.pathname)?'dl':'');
 fields('f1');presets();mbtn();tnr();tmr();edr();draw();settings();deskSettings();renderStats();drawTasks();exam();vid('ready');ui();restore();setTab(['study','home','plan','time','wheel','dl','set'].includes(qtab)?qtab:run?'study':'home');
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){
  if(document.documentElement.dataset.app==='web')navigator.serviceWorker.register('sw.js').catch(()=>{});
