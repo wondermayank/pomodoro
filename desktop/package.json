@@ -66,8 +66,7 @@
     "linux": {
       "target": [
         "AppImage",
-        "deb",
-        "rpm"
+        "deb"
       ],
       "category": "Education",
       "maintainer": "Wondermayank <contact@wondermayank.in>",

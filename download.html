@@ -290,11 +290,10 @@ const PLATFORMS=[
     ]
   },
   {
-    id:'linux',name:'Linux',color:'#f5b301',desc:'AppImage, Debian/Ubuntu (.deb), and Fedora (.rpm) packages with Wayland support.',
+    id:'linux',name:'Linux',color:'#f5b301',desc:'AppImage and Debian/Ubuntu (.deb) packages with Wayland support.',
     links:[
       {label:'AppImage',url:R+'LofiStudy-Linux.AppImage',primary:true,asset:'LofiStudy-Linux.AppImage'},
-      {label:'.deb',url:R+'LofiStudy-Linux.deb',asset:'LofiStudy-Linux.deb'},
-      {label:'.rpm',url:R+'LofiStudy-Linux.rpm',asset:'LofiStudy-Linux.rpm'}
+      {label:'.deb',url:R+'LofiStudy-Linux.deb',asset:'LofiStudy-Linux.deb'}
     ],
     cmds:[
       {label:'AppImage + Menu',code:'curl -L --progress-bar -o ~/LofiStudy.AppImage "'+R+'LofiStudy-Linux.AppImage" && chmod +x ~/LofiStudy.AppImage && mkdir -p ~/.local/share/applications && printf "[Desktop Entry]\\nType=Application\\nName=Lofi Study Timer\\nExec=%s/LofiStudy.AppImage\\nCategories=Education;\\n" "$HOME" > ~/.local/share/applications/lofi-study-timer.desktop && ~/LofiStudy.AppImage'}
