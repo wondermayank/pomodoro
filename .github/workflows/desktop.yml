@@ -40,6 +40,8 @@ jobs:
           else
             export CSC_IDENTITY_AUTO_DISCOVERY=false
           fi
+          # Install rpmbuild on Ubuntu runners so the .rpm target succeeds alongside AppImage and .deb.
+          if [ "${{ runner.os }}" = "Linux" ]; then sudo apt-get update -qq && sudo apt-get install -y -qq rpm; fi
           # Every build gets a higher version, so installed apps see it as an update.
           npm version "1.0.${{ github.run_number }}" --no-git-tag-version
           npm install
