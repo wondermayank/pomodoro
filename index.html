@@ -165,7 +165,30 @@ button:disabled{cursor:not-allowed}
 .tg{font-style:normal;font-size:11px;font-weight:700;padding:3px 9px;border-radius:10px;box-shadow:var(--in);flex:none}.tg.ok{background:var(--ac);color:#fff;box-shadow:none}.tg.mid{color:var(--ac)}.tg.bad{color:#d6455a}
 .wd{display:grid;grid-template-columns:40px 1fr 96px;gap:10px;align-items:center;font-size:13px;margin-top:10px}.wd b{text-align:right;font-size:12px;font-weight:600}.wd.now>span:first-child{color:var(--ac);font-weight:700}
 #wks b{font-size:19px;white-space:nowrap}.dys{margin-top:12px}.dys button{padding:8px 12px;font-size:12px}.dys button.on{background:var(--ac);color:#fff;box-shadow:0 4px 10px var(--acg)}
-#v-wheel iframe,#v-dl iframe{display:block;width:100%;height:100svh;border:0;background:var(--bg)}
+#v-wheel iframe{display:block;width:100%;height:100svh;border:0;background:var(--bg)}
+.dl-hero{text-align:center;padding:28px 20px;display:grid;gap:14px;justify-items:center}
+.dl-hero h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.5px}
+.dl-rel{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.dl-rel .os-ics{display:inline-flex;align-items:center;gap:6px}.dl-rel .os-ics svg{width:16px;height:16px}
+.dl-os{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.dl-os .abtn{min-width:130px;padding:11px 18px;font-size:14px}
+.dl-shot{width:min(780px,100%);margin-top:6px;border-radius:18px;overflow:hidden;box-shadow:0 16px 36px rgba(0,0,0,.28);background:#14182b}
+.dl-shot-bar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:#1b2038;border-bottom:1px solid rgba(255,255,255,.08)}
+.dl-shot-bar i{width:9px;height:9px;border-radius:50%;display:block}.dl-shot-bar i:nth-child(1){background:#ff5f56}.dl-shot-bar i:nth-child(2){background:#ffbd2e}.dl-shot-bar i:nth-child(3){background:#27c93f}
+.dl-shot-bar span{margin-left:6px;font-size:11.5px;color:#aeb7db;font-weight:600}
+.dl-shot img{display:block;width:100%;height:auto}
+.dl-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.dl-phead{display:flex;align-items:center;gap:14px}
+.dl-picon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;flex:none;box-shadow:var(--in);color:var(--pc,var(--ac))}
+.dl-picon svg{width:26px;height:26px}
+.dl-pcard.rec{outline:2px solid color-mix(in srgb,var(--pc,var(--ac)) 55%,transparent);outline-offset:-2px}
+.dl-pv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.dl-pv{border-radius:20px;box-shadow:var(--in);padding:16px;text-align:center;display:grid;gap:8px;place-items:center}
+.dl-pv img{height:84px;object-fit:contain;filter:drop-shadow(0 4px 8px rgba(0,0,0,.2))}
+.dl-pv .bub{padding:7px 12px;border-radius:14px;box-shadow:var(--out);font-weight:700;font-size:12.5px}
+.dl-qr{display:flex;align-items:center;gap:14px;padding:12px;border-radius:18px;box-shadow:var(--in);margin-top:12px}
+.dl-qr-box{background:#fff;padding:8px;border-radius:14px;display:grid;place-items:center;flex:none}
+pre.dl-chk{margin:10px 0 0;padding:12px;border-radius:14px;box-shadow:var(--in);font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;-webkit-user-select:text;user-select:text}
 .tiny-box{display:flex;align-items:center;gap:12px;max-width:340px;cursor:pointer}
 .tiny-img{width:64px;height:64px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18));transition:transform .25s}
 .tiny-box:active .tiny-img{transform:scale(.94)}
@@ -265,7 +288,30 @@ button:disabled{cursor:not-allowed}
 <div class="card"><h2><svg class="i"><use href="#i-cal"/></svg> <span id="tdl">Today</span></h2><div class="seg" id="tdays"></div><div id="list" style="margin-top:6px"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-plus"/></svg> Add to timetable</h2><div class="tt"><input id="ts" placeholder="Subject" maxlength="40" autocomplete="off"><button id="tm" class="fld"><b></b></button><button id="tn" class="fld"><b></b></button><button id="ta" aria-label="Add"><svg class="i"><use href="#i-plus"/></svg></button></div><div class="seg dys" id="tad"></div><p class="inote">Pick the days it repeats on. Time you study counts when the subject you choose before starting matches the timetable subject. The play button does that for you.</p></div></div>
 <div class="view" id="v-wheel"><iframe id="wf" title="Spin the Wheel" allow="clipboard-write; vibrate"></iframe></div>
-<div class="view" id="v-dl"><iframe id="df" title="Download Apps" allow="clipboard-write"></iframe></div>
+<div class="w view" id="v-dl">
+ <div class="card dl-hero">
+  <h1>Lofi Study Timer</h1>
+  <div class="dl-rel"><span>Latest Release</span><span class="os-ics" id="dl-os-ics"></span><span id="dl-hver">100% Free · Offline Ready</span></div>
+  <div class="dl-os" id="dl-hero-cta"></div>
+  <p class="sm" style="max-width:620px">Free and offline study timer with lofi music, Tiny mini timer, timetable reminders, and Spin the Wheel.<br>Download and start studying quickly and easily on Windows, Mac, Linux, or Android.</p>
+  <div class="dl-shot"><div class="dl-shot-bar"><i></i><i></i><i></i><span>Lofi Study Timer · Study Mode</span></div><img src="screenshots/study-preview.jpg" alt="Lofi Study Timer preview"></div>
+ </div>
+ <div class="row" id="dl-filters"></div>
+ <div class="dl-grid" id="dl-platforms"></div>
+ <div class="card"><h2>Interactive Feature Preview</h2><p class="sm">See Tiny in action across Desktop, Android, and Web:</p>
+  <div class="dl-pv-grid">
+   <div class="dl-pv"><div class="bub">24:15 · Halfway there!</div><img src="sticker/tiny-type.webp" alt="Tiny typing"><strong>Desktop Mini Timer</strong><span class="sm">Always-on-top Tiny sticker with speech bubble &amp; 3-line sticker menu.</span></div>
+   <div class="dl-pv"><div class="bub">18:40 · Over other apps</div><img src="sticker/tiny-cheer.webp" alt="Tiny cheering"><strong>Android Floating Timer</strong><span class="sm">Draggable Tiny timer that floats over any app + home-screen widget.</span></div>
+   <div class="dl-pv"><div class="bub">Ooh, 7-day streak!</div><img src="sticker/tiny-blush.webp" alt="Tiny blushing"><strong>Moods &amp; Timetable</strong><span class="sm">Live mood reactions, scheduled reminders &amp; Wheel-to-timer.</span></div>
+  </div>
+ </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><div><span class="badge" id="dl-rver" style="margin:0">Latest Desktop Release</span> <strong id="dl-rdate" style="margin-left:8px;font-size:13px">Checking GitHub Releases…</strong></div><a class="abtn" style="padding:7px 14px;font-size:12px" href="https://github.com/wondermayank/pomodoro/releases/tag/desktop" target="_blank" rel="noopener">GitHub Releases</a></div>
+  <p class="sm" id="dl-rnotes" style="margin-top:10px">Includes Tiny sticker mini timer, Windows taskbar Jump List &amp; thumbnail controls, timetable reminders, and offline support.</p>
+  <pre class="dl-chk"># Verify SHA-256 checksums after downloading
+# Windows (PowerShell):  Get-FileHash "$env:TEMP\LofiStudy.exe" -Algorithm SHA256
+# Mac / Linux:           shasum -a 256 ~/Downloads/LofiStudy-Mac.dmg  |  sha256sum LofiStudy-Linux.AppImage</pre>
+ </div>
+</div>
 <div class="w view" id="v-set"><h1 class="ph">Settings</h1><div class="cols">
 <div class="card"><h2><svg class="i"><use href="#i-moon"/></svg> Appearance</h2><label>Theme<div id="thm"></div></label><label style="margin-top:14px">Accent colour<div class="seg" id="acs"></div></label><div id="o-look"></div></div>
 <div class="card"><h2><svg class="i"><use href="#i-clock"/></svg> Timer</h2><div class="g4" id="f1"></div><div class="row" id="pre" style="margin:14px 0"></div><div class="stp" id="lbs"></div><div id="o-time"></div></div></div><div class="cols">
@@ -323,7 +369,7 @@ let LT=null,WGT=null,_dk='';const DT=window.lofiDesktop||null;
 const ACC=[['Indigo','#4a6cf7','#7f90ff'],['Violet','#8b5cf6','#a78bfa'],['Rose','#ec4899','#f472b6'],['Mint','#10b981','#34d399'],['Amber','#f59e0b','#fbbf24']];
 function theme(){const d=cfg.dark===null?matchMedia('(prefers-color-scheme: dark)').matches:cfg.dark,a=ACC[cfg.acc]||ACC[0];document.documentElement.dataset.theme=d?'dark':'light';document.documentElement.style.setProperty('--ac',d?a[2]:a[1]);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#1c2036':'#e4e9f3';wheelTheme(d);try{DT&&DT.setTheme&&DT.setTheme(cfg.dark===null?'system':d?'dark':'light')}catch(e){}}
 /* the Wheel tab is its own page in an iframe: tell it when the theme changes so it matches */
-function wheelTheme(d){const dk=d===undefined?document.documentElement.dataset.theme==='dark':!!d;['wf','df'].forEach(id=>{try{const f=document.getElementById(id);if(f&&f.contentWindow)f.contentWindow.postMessage({lofiTheme:{dark:dk}},'*')}catch(e){}})}
+function wheelTheme(d){try{const f=document.getElementById('wf');if(f&&f.contentWindow)f.contentWindow.postMessage({lofiTheme:{dark:d===undefined?document.documentElement.dataset.theme==='dark':!!d}},'*')}catch(e){}}
 addEventListener('message',e=>{if(e.data&&e.data.lofiWheelReady&&e.source===(document.getElementById('wf')||{}).contentWindow)wheelTheme()});
 function saveCfg(){jset('lofi_cfg',cfg)}
 theme();
@@ -508,7 +554,58 @@ const g_is_today=d=>dkey(d)===dkey(new Date());
 $('tdays').onclick=e=>{const b=e.target.closest('button');if(b){tdv=+b.dataset.g;draw()}};
 $('tad').onclick=e=>{const b=e.target.closest('button');if(!b)return;const g=+b.dataset.g;adays.has(g)?adays.delete(g):adays.add(g);draw()};
 function wheelLoad(){const f=$('wf');if(!f.getAttribute('src')){const v=(navigator.userAgent.match(/LofiStudyDesktop\/([\d.]+)/)||[])[1];f.src='wheel.html?embed=1'+(v?'&v='+v:'')}}
-function dlLoad(){const f=$('df');if(!f.getAttribute('src'))f.src='download.html?embed=1'}
+let dlInited=false;
+function dlLoad(){
+ if(dlInited)return;dlInited=true;
+ const R='https://github.com/wondermayank/pomodoro/releases/download/desktop/',APK='https://pomodoro.wondermayank.in/apk/LofiStudy.apk';
+ const ua=navigator.userAgent,tp=navigator.maxTouchPoints||0,ME=/Android/.test(ua)?'android':/Windows/.test(ua)?'win':(/Mac/.test(ua)&&tp<=1)?'mac':/Linux|X11|CrOS/.test(ua)?'linux':'win';
+ const ICS={
+  win:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.1l8.1-1.1v7.2H3zM12.2 3.8L21 2.5v8.7h-8.8zM3 12.3h8.1v7.2L3 18.4zM12.2 12.3H21v8.7l-8.8-1.2z"/></svg>',
+  mac:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.15-2.8.85-3.5.85-.7 0-1.8-.8-3-.8-1.5 0-2.9.9-3.7 2.3-1.6 2.8-.4 6.9 1.1 9.1.8 1.1 1.7 2.3 2.9 2.3 1.2 0 1.6-.75 3-.75s1.8.75 3 .7c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.2-2.5 1.3-2.6-.05 0-2.5-.95-2.5-3.7zM14.2 5.8c.6-.8 1.1-1.8.95-2.8-.9.05-2 .6-2.6 1.4-.6.65-1.1 1.7-.95 2.7 1 .1 2-.5 2.6-1.3z"/></svg>',
+  linux:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c-2.3 0-3.6 2-3.6 4.5 0 1.3.2 2.2-.5 3.5C6.8 12.3 5.4 14.5 5.4 17c0 1.3.5 2.1 1.6 2.5.8.3 1.5.1 2.1.8.5.6 1.3 1.2 2.9 1.2s2.4-.6 2.9-1.2c.6-.7 1.3-.5 2.1-.8 1.1-.4 1.6-1.2 1.6-2.5 0-2.5-1.4-4.7-2.5-6.8-.7-1.3-.5-2.2-.5-3.5 0-2.5-1.3-4.5-3.6-4.5z"/></svg>',
+  android:'<svg class="i" viewBox="0 0 24 24" fill="currentColor"><path d="M6.2 9.2h11.6v8.6c0 .6-.5 1.1-1.1 1.1H15v2.6a1.4 1.4 0 0 1-2.8 0v-2.6h-.4v2.6a1.4 1.4 0 0 1-2.8 0v-2.6H7.3c-.6 0-1.1-.5-1.1-1.1V9.2z"/><rect x="2.6" y="9.4" width="2.4" height="7" rx="1.2"/><rect x="19" y="9.4" width="2.4" height="7" rx="1.2"/><path d="M6.4 8.3a5.6 5.6 0 0 1 11.2 0H6.4z"/></svg>'
+ };
+ const PL=[
+  {id:'win',name:'Windows',color:'#0a84ff',desc:'Windows 10 & 11 installer with taskbar controls, tray timer & Tiny mini widget.',links:[{label:'Download .exe',url:R+'LofiStudy-Windows.exe',primary:true,asset:'LofiStudy-Windows.exe'}],
+   cmds:[{label:'PowerShell',code:'$p="$env:LOCALAPPDATA\\Programs\\lofi-study-timer-desktop\\Lofi Study Timer.exe"; Write-Host "`n  Lofi Study Timer" -ForegroundColor Cyan; if(Test-Path $p){Write-Host "  Already installed - we are checking for updates..." -ForegroundColor Yellow}else{Write-Host "  Downloading Lofi Study Timer..." -ForegroundColor Green}; $o="$env:TEMP\\LofiStudy.exe"; Invoke-WebRequest -Uri "'+R+'LofiStudy-Windows.exe" -OutFile $o; Start-Process $o'},
+    {label:'CMD',code:'@echo off & title Lofi Study Timer & if exist "%LOCALAPPDATA%\\Programs\\lofi-study-timer-desktop\\Lofi Study Timer.exe" (echo [Lofi Study Timer] Already installed - checking for updates...) else (echo [Lofi Study Timer] Downloading installer...) & curl -L -# -o "%TEMP%\\LofiStudy.exe" "'+R+'LofiStudy-Windows.exe" && start "" "%TEMP%\\LofiStudy.exe"'},
+    {label:'Winget',code:'winget install Wondermayank.LofiStudyTimer'}]},
+  {id:'mac',name:'Mac',color:'#8e8e93',desc:'Universal macOS app with menu bar countdown, dock badge & Tiny mini timer.',links:[{label:'Download .dmg',url:R+'LofiStudy-Mac.dmg',primary:true,asset:'LofiStudy-Mac.dmg'}],
+   cmds:[{label:'Terminal',code:'echo "\\n✨ Lofi Study Timer"; if [ -d "/Applications/Lofi Study Timer.app" ]; then echo "Already installed — we are checking for updates..."; else echo "Downloading Lofi Study Timer..."; fi; curl -L --progress-bar -o ~/Downloads/LofiStudy-Mac.dmg "'+R+'LofiStudy-Mac.dmg" && open ~/Downloads/LofiStudy-Mac.dmg'},
+    {label:'Homebrew',code:'brew install --cask lofi-study-timer'}]},
+  {id:'linux',name:'Linux',color:'#f5b301',desc:'AppImage and Debian/Ubuntu (.deb) packages with Wayland support.',links:[{label:'AppImage',url:R+'LofiStudy-Linux.AppImage',primary:true,asset:'LofiStudy-Linux.AppImage'},{label:'.deb',url:R+'LofiStudy-Linux.deb',asset:'LofiStudy-Linux.deb'}],
+   cmds:[{label:'AppImage + Menu',code:'curl -L --progress-bar -o ~/LofiStudy.AppImage "'+R+'LofiStudy-Linux.AppImage" && chmod +x ~/LofiStudy.AppImage && mkdir -p ~/.local/share/applications && printf "[Desktop Entry]\\nType=Application\\nName=Lofi Study Timer\\nExec=%s/LofiStudy.AppImage\\nCategories=Education;\\n" "$HOME" > ~/.local/share/applications/lofi-study-timer.desktop && ~/LofiStudy.AppImage'}]},
+  {id:'android',name:'Android',color:'#3ddc84',desc:'Android APK with floating over-screen Tiny timer, background timer & home widget.',links:[{label:'Download APK',url:APK,primary:true}],qr:APK,
+   cmds:[{label:'ADB',code:'adb shell pm list packages | findstr /C:"com.thunderstudy.lofistudy" >nul 2>&1 && (echo Already installed - checking for updates...) || (echo Installing Lofi Study Timer...) && adb install -r LofiStudy.apk'}]}
+ ];
+ $('dl-os-ics').innerHTML=ICS.win+ICS.mac+ICS.linux+ICS.android;
+ $('dl-hero-cta').innerHTML=PL.map(p=>`<a class="abtn" href="${p.links[0].url}" target="_blank" rel="noopener"${p.id==='android'?' download':''}>${ICS[p.id]} ${p.id==='mac'?'macOS':p.name}</a>`).join('');
+ let curF='all',sel={},sizes={};
+ const drawF=()=>{const el=$('dl-filters');el.innerHTML=[['all','All Platforms'],['win','Windows'],['mac','Mac'],['linux','Linux'],['android','Android']].map(([k,l])=>`<button class="${curF===k?'on':''}" data-f="${k}">${l}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(b){curF=b.dataset.f;drawF();drawCards()}}};
+ const drawCards=()=>{const root=$('dl-platforms');root.innerHTML='';
+  PL.filter(p=>curF==='all'||p.id===curF).forEach(p=>{
+   const idx=sel[p.id]||0,c=p.cmds[idx],isMe=p.id===ME,d=document.createElement('div');
+   d.className='card dl-pcard'+(isMe?' rec':'');d.style.setProperty('--pc',p.color);
+   let h=`<div class="dl-phead"><div class="dl-picon">${ICS[p.id]}</div><div style="flex:1"><h2 style="margin:0">${esc(p.name)}${isMe?' <span class="badge" style="margin:0 0 0 6px;background:var(--pc)">Your device</span>':''}</h2><p class="sm">${esc(p.desc)}</p></div></div><div class="row" style="justify-content:flex-start;margin-top:12px">`;
+   p.links.forEach(l=>{const sz=l.asset&&sizes[l.asset]?' ('+sizes[l.asset]+')':'';h+=`<a class="abtn" style="${l.primary?'':'background:var(--bg);color:var(--tx);box-shadow:var(--out)'}" href="${l.url}" target="_blank" rel="noopener"${p.id==='android'?' download':''}>${ic('dl')} ${esc(l.label+sz)}</a>`});
+   h+='</div>';
+   if(p.qr)h+=`<div class="dl-qr"><div class="dl-qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=96x96&data=${encodeURIComponent(p.qr)}" width="96" height="96" alt="Scan QR to download Android APK"></div><div><strong style="font-size:13.5px">Scan on your phone</strong><p class="sm">Point your camera here to download LofiStudy.apk directly.</p></div></div>`;
+   h+=`<div class="term-box"><div class="term-top"><span class="term-dots"><i></i><i></i><i></i></span><small>Install / Update</small>${p.cmds.length>1?`<div class="term-tabs">${p.cmds.map((x,i)=>`<button data-p="${p.id}" data-i="${i}" class="${i===idx?'on':''}">${esc(x.label)}</button>`).join('')}</div>`:''}</div><div class="term-body"><code>${esc(c.code)}</code><div class="term-foot"><span>Detects existing install &amp; updates</span><button data-copy="${p.id}">Copy</button></div></div></div>`;
+   d.innerHTML=h;root.append(d);
+  });
+  root.onclick=async e=>{const tb=e.target.closest('[data-p]');if(tb){sel[tb.dataset.p]=+tb.dataset.i;drawCards();return}
+   const cp=e.target.closest('[data-copy]');if(cp){const p=PL.find(x=>x.id===cp.dataset.copy),code=p.cmds[sel[p.id]||0].code;try{await navigator.clipboard.writeText(code)}catch(_){}cp.textContent='Copied!';setTimeout(()=>cp.textContent='Copy',1500)}}};
+ drawF();drawCards();
+ fetch('https://api.github.com/repos/wondermayank/pomodoro/releases/tags/desktop').then(r=>r.json()).then(rel=>{
+  if(!rel||!rel.assets)return;let ver='';
+  rel.assets.forEach(a=>{sizes[a.name]=(a.size/1048576).toFixed(1)+' MB';const m=a.name.match(/(\d+\.\d+\.\d+)/);if(m)ver=m[1]});
+  if(ver){$('dl-rver').textContent='v'+ver;$('dl-hver').textContent=ver+(rel.published_at?' - '+new Date(rel.published_at).toLocaleDateString(undefined,{month:'long',day:'numeric'}):'')}
+  if(rel.published_at)$('dl-rdate').textContent='Released '+new Date(rel.published_at).toLocaleDateString();
+  if(rel.body)$('dl-rnotes').textContent=rel.body;
+  drawCards();
+ }).catch(()=>{$('dl-rdate').textContent='Latest desktop builds'});
+}
 function save(){jset('tt',tt);draw()}
 function tnr(){$('tn').innerHTML='<b>'+fd(tnv)+'</b>'}
 $('tn').onclick=async()=>{const x=await pickDur('s',tnv);if(x){tnv=x;tnr()}};
